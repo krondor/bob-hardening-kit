@@ -50,10 +50,12 @@ yarn-error.log*
 .env.*
 !.env.example
 
-# Exceptions for test fixtures (synthetic data only)
-!fixtures/**/*.json
-!fixtures/**/*.txt
-!fixtures/**/*.md
+# Exceptions for test fixtures and example configurations (synthetic data only)
+!fixtures/**
+!examples/**/.bob/
+!examples/**/*.json
+!examples/**/*.txt
+!examples/**/*.md
 
 # Test output and temporary verification artifacts
 /tmp/

@@ -6,56 +6,69 @@ name: CI
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   lint-and-contract:
     name: Lint & Contract Verification
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@0a5c61591373683505ea898e09a6ea1c78b91a33  # v5.0.0
         with:
           python-version: "3.11"
 
       - name: Install Linting Tools
         run: |
-          pip install yamllint ansible-lint
-          sudo apt-get update && sudo apt-get install -y shellcheck
+          pip install yamllint==1.35.1 ansible-lint==24.2.0
+          sudo apt-get update && sudo apt-get install -y shellcheck=0.8.0-2
 
       - name: Run Contract Verification
         run: ./tools/verify_contract.sh
 
-      - name: Run Linters
+      - name: Run Linters (Strict Mode)
+        env:
+          REQUIRE_TOOLS: "1"
         run: ./tools/lint.sh
 
   hook-tests-linux:
     name: Hook Test Suite (Linux)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
       - name: Run Tests
         run: ./tools/test.sh
 
   hook-tests-macos:
     name: Hook Test Suite (macOS)
-    runs-on: macos-latest
+    runs-on: macos-14
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
       - name: Run Tests
         run: ./tools/test.sh
 
   hook-tests-windows:
     name: Hook Test Suite (Windows)
-    runs-on: windows-latest
+    runs-on: windows-2022
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Run PSScriptAnalyzer & Tests
+      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+      - name: Install PSScriptAnalyzer
         shell: pwsh
         run: |
-          if (Test-Path tools/test.ps1) {
-            & ./tools/test.ps1
-          } else {
-            Write-Host "Windows PowerShell test runner will run in Wave 1"
-          }
+          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+      - name: Run PowerShell Tests & Linter
+        shell: pwsh
+        run: |
+          & ./tools/test.ps1

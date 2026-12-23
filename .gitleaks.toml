@@ -1,10 +1,11 @@
 [allowlist]
-description = "Allow synthetic PII and test credentials in test fixtures"
+description = "Strictly scoped allowlist for synthetic PII and test credentials in test fixtures"
 paths = [
-  '''fixtures/.*''',
-  '''hooks/test_.*''',
-  '''docs/reference/.*''',
-  '''docs/contract\.md'''
+  '''^fixtures/.*''',
+  '''^hooks/tests/.*''',
+  '''^docs/reference/.*''',
+  '''^docs/contract\.md$''',
+  '''^docs/review/bars\.md$'''
 ]
 regexes = [
   '''sk-test-.*''',

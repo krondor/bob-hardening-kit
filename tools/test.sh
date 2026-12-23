@@ -4,18 +4,21 @@ set -eu
 
 echo "==> Running Test Suite..."
 
-# Run contract verification
+# 1. Run contract verification
 ./tools/verify_contract.sh
 
-# Run hook tests if present
+# 2. Run hook tests if present
+TESTS_RUN=0
 if [ -d "hooks/tests" ]; then
   echo "--> Running hook test suite..."
   for test_script in hooks/tests/*.sh; do
-    if [ -x "$test_script" ]; then
+    if [ -f "$test_script" ] && [ -x "$test_script" ]; then
       "$test_script"
+      TESTS_RUN=$((TESTS_RUN + 1))
     fi
   done
+  echo "--> Executed $TESTS_RUN hook test scripts."
 fi
 
-echo "==> All tests passed!"
+echo "==> All test checks passed successfully!"
 exit 0

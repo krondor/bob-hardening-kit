@@ -7,8 +7,11 @@ Thank you for contributing to the IBM Bob Hardening Kit. This repository provide
 ## 1. Development & Contribution Workflow
 
 1. **Branching**: Create feature branches from `main` using descriptive prefixes:
-   - `feat/add-new-pattern`
-   - `fix/posix-sh-escaping`
+   - `feat/<slug>`
+   - `fix/<slug>`
+   - `docs/<slug>`
+   - `chore/<slug>`
+   - `test/<slug>`
    - `task/<n>-<slug>`
 2. **Conventional Commits**: Format commit messages according to [Conventional Commits](https://www.conventionalcommits.org/):
    - `feat(policy): add DisabledAutoApprovalGroups baseline`
@@ -16,7 +19,7 @@ Thank you for contributing to the IBM Bob Hardening Kit. This repository provide
    - `docs(reference): update support matrix for Shell 2.2.0`
 3. **Repository Settings (Recommended Branch Protection)**:
    - Require pull request reviews before merging.
-   - Require status checks (`ci`) to pass before merging.
+   - Require status checks (`lint-and-contract`, `hook-tests-linux`, `hook-tests-macos`, `hook-tests-windows`) to pass.
    - Enforce linear history (squash or rebase merge).
    - Prohibit force pushes and branch deletions on `main`.
 
@@ -27,6 +30,7 @@ Thank you for contributing to the IBM Bob Hardening Kit. This repository provide
 1. **Policy Changes**: Verify the policy name and type against [`docs/reference/sources.md`](docs/reference/sources.md). If adding an unverified policy, tag it explicitly as `unverified` in [`docs/reference/support-matrix.md`](docs/reference/support-matrix.md).
 2. **DLP Patterns**: Add regular expressions to `hooks/patterns.json`. Update both POSIX `sh` test fixtures and PowerShell test suites.
 3. **Synthetic Data Only**: All test cases and examples must use RFC 2606 domains (`example.com`), RFC 5737 IPs, and published synthetic test tokens.
+4. **PowerShell ASCII Compliance**: Keep Windows PowerShell scripts strictly ASCII-encoded for PowerShell 5.1 compatibility.
 
 ---
 
@@ -50,9 +54,11 @@ Run local quality checks before opening a pull request:
 ## 4. Pull Request Checklist
 
 Before submitting a PR, ensure:
-- [ ] Every policy or setting is traced to official Bob documentation or marked `unverified`.
-- [ ] No real or client-identifying data is present (synthetic data only).
-- [ ] `tools/lint.sh` and `tools/test.sh` pass locally.
-- [ ] [`docs/reference/support-matrix.md`](docs/reference/support-matrix.md) is updated if support status changed.
-- [ ] [`CHANGELOG.md`](CHANGELOG.md) contains an entry under `## [Unreleased]`.
-- [ ] Architectural decisions are documented in `docs/decisions/` if applicable.
+- [ ] **Documented & Grounded**: Every policy, setting key, or hook identifier is verified against official Bob documentation (`docs/reference/sources.md`) or marked `unverified`.
+- [ ] **Synthetic Data Only**: Confirmed that NO real company, client, employee, or production credentials appear anywhere in the diff (RFC 2606 / RFC 5737 only).
+- [ ] **Local Quality Gates**: Ran `./tools/lint.sh` and `./tools/test.sh` with zero errors.
+- [ ] **Contract Compliance**: Ran `./tools/verify_contract.sh` to ensure compliance with `docs/contract.md`.
+- [ ] **Support Matrix Updated**: Updated `docs/reference/support-matrix.md` if policy support or evidence levels changed.
+- [ ] **Changelog Updated**: Added an entry under `## [Unreleased]` in `CHANGELOG.md`.
+- [ ] **Review Ledger Updated**: Recorded review rounds in `docs/review/ledger.md` if working on a gauntlet task.
+- [ ] **ADR Recorded**: Documented architectural decisions in `docs/decisions/` if introducing structural changes.

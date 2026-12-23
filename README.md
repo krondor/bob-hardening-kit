@@ -33,28 +33,28 @@ The kit implements three complementary defense-in-depth control layers:
 
 ---
 
-## Supported Platforms & Bob Versions
+## Supported Platforms & Documented Bob Versions
 
-| Client | macOS | Linux | Windows | Validated Bob Versions |
+| Client | macOS | Linux | Windows | Targeted & Documented Versions |
 |---|---|---|---|---|
-| **IBM Bob IDE** | Supported (Reference) | Supported | Documented / Linted | IDE 2.0.2 – 2.4.0 |
-| **IBM Bob Shell** | Supported (Reference) | Supported (SSH Lab) | Documented / Linted | Shell 2.0.1 – 2.2.0 |
+| **IBM Bob IDE** | Reference Target | Supported | Documented / Linted | IDE 2.0.2 – 2.4.0 |
+| **IBM Bob Shell** | Reference Target | Supported (SSH Lab) | Documented / Linted | Shell 2.0.1 – 2.2.0 |
 
 *See [`docs/reference/support-matrix.md`](docs/reference/support-matrix.md) for the detailed per-policy capability and evidence matrix.*
 
 ---
 
-## Quickstart
+## Deployment Architecture
 
-### Path A: Ansible Deployment (Reference Fleet Orchestration)
+### Path A: Ansible Fleet Management (Reference Implementation)
 
-Deploy the hardening configuration to target hosts using the `bob_hardening` Ansible role:
+Deploy and maintain continuous drift remediation using the `bob_hardening` Ansible role (`ansible/roles/bob_hardening/`):
 
 ```bash
-# Run syntax and lint checks
-ansible-lint ansible/
+# Verify syntax and linting
+./tools/lint.sh
 
-# Apply hardening playbook
+# Apply hardening playbook (example playbook deployed in Wave 3)
 ansible-playbook -i ansible/inventory.example.yml ansible/playbook.example.yml --check --diff
 ansible-playbook -i ansible/inventory.example.yml ansible/playbook.example.yml
 ```
@@ -65,6 +65,8 @@ Every control is exported as a standalone static artifact under `platform/`:
 - **macOS (Jamf / MDM)**: Deploy mobileconfig profile `platform/macos/com.ibm.bob.mobileconfig`.
 - **Linux (Puppet / Chef / Salt / Ansible)**: Deploy `platform/linux/policy.json` to `/etc/bob/policy.json` (`mode: 0644`, owner: `root:root`).
 - **Windows (GPO / Intune)**: Import ADMX template `platform/windows/IBMBobPolicy.admx` and set registry keys under `HKLM\Software\Policies\IBM\Bob`.
+
+*Note: Static templates and role files are generated and tested across Waves 1–3.*
 
 ---
 
@@ -79,6 +81,7 @@ Every control is exported as a standalone static artifact under `platform/`:
 ├── CHANGELOG.md                   # Release history (Keep a Changelog)
 ├── docs/                          # Architecture, guides, and reference specs
 │   ├── contract.md                # Shared contract for builders and agents
+│   ├── developer-guide.md         # What changes for developers and why
 │   ├── control-surfaces.md        # Governance of rules, modes, skills, MCP
 │   ├── reference/                 # Doc sources, support matrix, inventory
 │   ├── review/                    # Gauntlet review bars and ledger
@@ -97,10 +100,16 @@ Every control is exported as a standalone static artifact under `platform/`:
 
 ## Documentation Index
 
+- [Developer Guide (What Changes and Why)](docs/developer-guide.md)
 - [Shared Contract](docs/contract.md)
 - [Support Matrix](docs/reference/support-matrix.md)
 - [Documentation Sources Baseline](docs/reference/sources.md)
 - [Control Surfaces Inventory](docs/reference/control-surfaces.md)
+- [Control Surfaces Overview](docs/control-surfaces.md)
+- [Contributor Guide](CONTRIBUTING.md)
+- [Agent Operating Guidelines](AGENTS.md)
+- [Security Policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
 - [Critic Review Bars](docs/review/bars.md)
 - [Review Progress Ledger](docs/review/ledger.md)
 - [Architectural Decision Records](docs/decisions/README.md)

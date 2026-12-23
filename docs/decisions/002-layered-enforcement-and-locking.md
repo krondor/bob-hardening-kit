@@ -1,7 +1,7 @@
 # ADR 002: Layered Policy Enforcement and Settings Locking
 
 - **Status:** Accepted
-- **Evidence Level:** `documented` (Group policies specification)
+- **Evidence Level:** `documented` (`https://bob.ibm.com/docs/ide/security/group-policies`, `https://bob.ibm.com/docs/shell/configuration/approval-settings`, Bob IDE 2.4.0, Bob Shell 2.2.0)
 
 ## Context
 Bob endpoints have multiple configuration sources: OS-level Group Policies (`/etc/bob/policy.json`, Windows Registry `HKLM\Software\Policies\IBM\Bob`, macOS Managed Preferences `com.ibm.bob`) and user settings (`~/.bob/settings/settings.json`). Standard developers do not have root or administrator privileges to modify OS-level policy files, but own their home directories and user settings.

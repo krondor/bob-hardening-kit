@@ -12,7 +12,7 @@
 *.admx text eol=lf
 *.adml text eol=lf
 
-# Windows specific scripts & registry templates
+# Windows specific scripts & registry templates (PowerShell scripts kept ASCII-only with LF)
 *.ps1 text eol=lf
 *.psd1 text eol=lf
 *.psm1 text eol=lf
