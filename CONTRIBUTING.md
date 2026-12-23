@@ -4,7 +4,23 @@ Thank you for contributing to the IBM Bob Hardening Kit. This repository provide
 
 ---
 
-## 1. Development & Contribution Workflow
+## 1. Contributor Setup & Tooling
+
+To set up your local development environment:
+
+```bash
+# Clone the repository
+git clone https://github.com/IBM/bob-hardening-kit.git
+cd bob-hardening-kit
+
+# Install pre-commit hooks (optional but recommended)
+pip install pre-commit yamllint
+pre-commit install
+```
+
+---
+
+## 2. Development & Contribution Workflow
 
 1. **Branching**: Create feature branches from `main` using descriptive prefixes:
    - `feat/<slug>`
@@ -19,13 +35,13 @@ Thank you for contributing to the IBM Bob Hardening Kit. This repository provide
    - `docs(reference): update support matrix for Shell 2.2.0`
 3. **Repository Settings (Recommended Branch Protection)**:
    - Require pull request reviews before merging.
-   - Require status checks (`lint-and-contract`, `hook-tests-linux`, `hook-tests-macos`, `hook-tests-windows`) to pass.
+   - Require status checks (`Lint & Contract Verification`, `Hook Test Suite (Linux)`, `Hook Test Suite (macOS)`, `Hook Test Suite (Windows)`) to pass.
    - Enforce linear history (squash or rebase merge).
    - Prohibit force pushes and branch deletions on `main`.
 
 ---
 
-## 2. Adding or Modifying Patterns and Policies
+## 3. Adding or Modifying Patterns and Policies
 
 1. **Policy Changes**: Verify the policy name and type against [`docs/reference/sources.md`](docs/reference/sources.md). If adding an unverified policy, tag it explicitly as `unverified` in [`docs/reference/support-matrix.md`](docs/reference/support-matrix.md).
 2. **DLP Patterns**: Add regular expressions to `hooks/patterns.json`. Update both POSIX `sh` test fixtures and PowerShell test suites.
@@ -34,12 +50,12 @@ Thank you for contributing to the IBM Bob Hardening Kit. This repository provide
 
 ---
 
-## 3. Testing & Linting
+## 4. Testing & Linting
 
 Run local quality checks before opening a pull request:
 
 ```bash
-# Run all linters (yamllint, ansible-lint, shellcheck, markdownlint, JSON validation)
+# Run all linters (yamllint, ansible-lint, shellcheck, JSON validation)
 ./tools/lint.sh
 
 # Run hook and verification test suites
@@ -51,14 +67,11 @@ Run local quality checks before opening a pull request:
 
 ---
 
-## 4. Pull Request Checklist
+## 5. Pull Request Checklist
 
 Before submitting a PR, ensure:
 - [ ] **Documented & Grounded**: Every policy, setting key, or hook identifier is verified against official Bob documentation (`docs/reference/sources.md`) or marked `unverified`.
 - [ ] **Synthetic Data Only**: Confirmed that NO real company, client, employee, or production credentials appear anywhere in the diff (RFC 2606 / RFC 5737 only).
 - [ ] **Local Quality Gates**: Ran `./tools/lint.sh` and `./tools/test.sh` with zero errors.
 - [ ] **Contract Compliance**: Ran `./tools/verify_contract.sh` to ensure compliance with `docs/contract.md`.
-- [ ] **Support Matrix Updated**: Updated `docs/reference/support-matrix.md` if policy support or evidence levels changed.
-- [ ] **Changelog Updated**: Added an entry under `## [Unreleased]` in `CHANGELOG.md`.
-- [ ] **Review Ledger Updated**: Recorded review rounds in `docs/review/ledger.md` if working on a gauntlet task.
-- [ ] **ADR Recorded**: Documented architectural decisions in `docs/decisions/` if introducing structural changes.
+- [ ] **Support Matrix & Changelog**: Updated `docs/reference/support-matrix.md` and added an entry under `## [Unreleased]` in `CHANGELOG.md` if behavior or support status changed.

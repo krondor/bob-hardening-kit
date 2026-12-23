@@ -37,32 +37,40 @@ for f in $REQUIRED_FILES; do
   fi
 done
 
-# Check 2: Verify all ADRs have the required 5 sections and citations
+# Check 2: Verify all ADRs have anchored headings and official doc citations
 echo "--> Checking ADR structure and citations in docs/decisions/..."
 for adr in docs/decisions/[0-9]*.md; do
-  for sec in "Status" "Context" "Decision" "Consequences" "Evidence Level"; do
-    if ! grep -q "$sec" "$adr"; then
-      echo "ERROR: ADR $adr is missing required section: $sec" >&2
+  for sec in "## Context" "## Decision" "## Consequences"; do
+    if ! grep -q "^$sec" "$adr"; then
+      echo "ERROR: ADR $adr is missing required heading: $sec" >&2
       exit 1
     fi
   done
-  # Check for URL citation in Evidence Level
-  if ! grep -E -q "https://bob\.ibm\.com/docs" "$adr"; then
-    echo "ERROR: ADR $adr is missing official doc URL citation in Evidence Level!" >&2
+  if ! grep -q "^- \*\*Status:\*\*" "$adr"; then
+    echo "ERROR: ADR $adr is missing Status line!" >&2
+    exit 1
+  fi
+  if ! grep -q "^- \*\*Evidence Level:\*\*" "$adr"; then
+    echo "ERROR: ADR $adr is missing Evidence Level line!" >&2
+    exit 1
+  fi
+  # Check for URL citation in Evidence Level line
+  if ! grep "^- \*\*Evidence Level:\*\*" "$adr" | grep -q "https://bob\.ibm\.com/docs"; then
+    echo "ERROR: ADR $adr Evidence Level line is missing official doc URL citation!" >&2
     exit 1
   fi
 done
 
-# Check 3: Verify all 12 canonical policy names appear in support matrix and contract
-echo "--> Checking canonical policy coverage..."
+# Check 3: Verify all 12 canonical policy names appear in support matrix table rows
+echo "--> Checking canonical policy coverage in table rows..."
 CANONICAL_POLICIES="DisabledAutoApprovalGroups EnforcedHooks UpdateMode GatewayUrl EnableSandbox EnableTelemetry OtelConfiguration RequiredExtensions AllowedExtensions ExtensionsAutoUpdate DisabledToolGroups ExcludePayloadFromTelemetry"
 for pol in $CANONICAL_POLICIES; do
-  if ! grep -q "$pol" docs/reference/support-matrix.md; then
-    echo "ERROR: Canonical policy $pol missing from docs/reference/support-matrix.md" >&2
+  if ! grep -E -q "\|\s*\`$pol\`\s*\|" docs/reference/support-matrix.md; then
+    echo "ERROR: Canonical policy $pol missing from table row in docs/reference/support-matrix.md" >&2
     exit 1
   fi
-  if ! grep -q "$pol" docs/contract.md; then
-    echo "ERROR: Canonical policy $pol missing from docs/contract.md" >&2
+  if ! grep -E -q "\|\s*\`$pol\`\s*\|" docs/contract.md; then
+    echo "ERROR: Canonical policy $pol missing from table row in docs/contract.md" >&2
     exit 1
   fi
 done
