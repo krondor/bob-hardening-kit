@@ -2,10 +2,10 @@
 
 ## 1. Reporting Vulnerabilities and Control Bypasses
 
-We take the security of the IBM Bob Hardening Kit seriously. If you discover a security vulnerability, control bypass, false-negative in DLP pattern matching, or path traversal escape in the lifecycle hooks:
+We take the security of the IBM Bob Hardening Kit seriously. If you discover a security vulnerability, control bypass, false-negative in DLP pattern matching, path traversal escape in the lifecycle hooks, or sandbox containment escape:
 
 - **Do NOT open a public GitHub issue.**
-- Report your findings by opening a security advisory or contacting the security maintainers directly.
+- Report your findings privately to the repository security maintainers via GitHub Security Advisories or by emailing `security@example.com`.
 - Include a minimal reproducible test case using strictly **synthetic data** (RFC 2606 domains, placeholder tokens).
 
 ---
@@ -16,6 +16,7 @@ We take the security of the IBM Bob Hardening Kit seriously. If you discover a s
 - Bypasses in lifecycle hook scripts (`UserPromptSubmit`, `PreToolUse` DLP and boundary checks).
 - Insecure default permissions or world-writable paths in deployment roles and static templates.
 - Inconsistencies or misconfigurations in enterprise policy templates (`policy.json`, ADMX, mobileconfig).
+- Command execution sandbox configuration escapes or bypasses.
 - Secret leaks or unredacted logging in audit trails.
 
 ### Out of Scope

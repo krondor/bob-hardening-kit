@@ -25,10 +25,10 @@ Every claim, policy, setting, and control in documentation, tables, and code com
 | Canonical Policy Name | Type | Key Path (macOS / Linux / Windows) | Documented Semantics | Evidence Level (IDE / Shell) |
 |---|---|---|---|---|
 | `DisabledAutoApprovalGroups` | `string` (comma-separated) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Permanently disables auto-approval for listed group IDs (`read,edit,execute,mcp,skill,todo,subtask,subagent,mode`). UI toggles are locked in IDE. | `documented` / `unverified` |
-| `EnforcedHooks` | `string` (JSON-encoded) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Administrator-enforced hooks matching hook schema. Run before user hooks; cannot be overridden. If absent, empty, or invalid JSON, silently ignored. | `documented` / `documented` |
+| `EnforcedHooks` | `string` (JSON-encoded) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Administrator-enforced hooks matching hook schema. Run before user hooks; cannot be overridden. If absent, empty, or invalid JSON, silently ignored. | `documented` / `unverified` (Shell 2.0.2 changelog claim) |
 | `UpdateMode` | `string` (`default`, `start`, `manual`, `none`) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Controls automatic update checking and installation. Hardened kit defaults to `none` (or `manual`). | `documented` / `unverified` |
 | `GatewayUrl` | `string` (URL) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces the gateway base URL used to reach backend services. | `documented` / `unverified` |
-| `EnableSandbox` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces command sandbox for commands run by Bob (IDE 2.4.0, labelled Preview). Overrides `BOB_SANDBOX` and `--no-sandbox`. | `documented` (IDE 2.4.0) / `unverified` |
+| `EnableSandbox` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces command sandbox for commands run by Bob (IDE 2.4.0 Preview). Overrides `BOB_SANDBOX` and `--no-sandbox`. | `documented` (IDE 2.4.0) / `unverified` |
 | `EnableTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Master toggle for telemetry export (IDE 2.3.0). Set to `false` to disable telemetry. | `documented` (IDE 2.3.0) / `unverified` |
 | `OtelConfiguration` | `string` / `object` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | OpenTelemetry collector endpoint and exporter configuration (IDE 2.3.0). | `documented` (IDE 2.3.0) / `unverified` |
 | `RequiredExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforced list of required IDE extensions (IDE 2.2.0). | `documented` (IDE 2.2.0) / `unverified` |
@@ -69,8 +69,12 @@ Every claim, policy, setting, and control in documentation, tables, and code com
 ### Exit Code Invariants & Timeout Limits
 - `0`: Success / Allow action.
 - `2`: Block / Deny action. (Supported by `UserPromptSubmit`, `PreToolUse`, `PreCompact`).
-- Any other non-zero exit (`1`, `127`, timeout, crash): Non-blocking in Bob (logged and ignored — **fail-open**). Default hook execution timeout is **10 seconds**.
-- **Fail-Closed Launcher Specification**: Enforced hooks in Group Policy MUST use a launcher invocation (e.g. `sh -c 'test -f /etc/bob/hooks/scanner.sh && exec /etc/bob/hooks/scanner.sh || exit 2'`) to ensure that missing scripts fail closed at the launcher level, while documenting that process termination or timeout remains fail-open in Bob.
+- Any other non-zero exit (`1`, `126`, `127`, timeout, crash): Non-blocking in Bob (logged and ignored — **fail-open**). Default hook execution timeout is **10 seconds**.
+- **Fail-Closed Launcher Invariant**: Enforced hooks in Group Policy MUST use a robust executable check launcher:
+  ```sh
+  sh -c 'if [ -x /etc/bob/hooks/scanner.sh ]; then /etc/bob/hooks/scanner.sh; else exit 2; fi'
+  ```
+  This guarantees that missing or non-executable hook files exit `2` (fail-closed) at the launcher level. If a script crashes internally or times out, Bob's engine inherently proceeds (**fail-open**), which is compensated by scheduled drift remediation and health monitoring.
 
 ### Block-Message Contract (Bar 3 Developer Usability Invariant)
 When a hook blocks an action (exit code `2`), it MUST write a structured, actionable block message to `stderr`:
@@ -80,9 +84,9 @@ When a hook blocks an action (exit code `2`), it MUST write a structured, action
 4. **Actionable Next Step**: Direct the developer to [`docs/developer-guide.md#exceptions`](docs/developer-guide.md#exceptions).
 5. **Stop-Retry Guidance**: Include the explicit directive: `Do not retry this request automatically.`
 
-### Performance & Usability Budgets
-- **Prompt Hook Latency (`UserPromptSubmit`)**: p95 <= 250 ms (POSIX `sh` on macOS/Linux; <= 500 ms on Windows PowerShell cold-start).
-- **Tool Hook Latency (`PreToolUse`)**: p95 <= 500 ms.
+### Performance & Usability Budgets (Flat Bar 3 Ceiling)
+- **Prompt Hook Latency (`UserPromptSubmit`)**: p95 <= 250 ms across all platforms.
+- **Tool Hook Latency (`PreToolUse`)**: p95 <= 500 ms across all platforms.
 - **False-Positive Ceiling**: <= 1.0% on benign developer code corpus (including UUIDs, test hashes, RFC domains, IP addresses, `example.com` emails, and tool payloads).
 
 ---
@@ -90,37 +94,37 @@ When a hook blocks an action (exit code `2`), it MUST write a structured, action
 ## 4. Canonical Pattern File Specification
 
 - **Canonical Path**: `hooks/patterns.json`.
-- **Format**: JSON document containing rule categories, regex patterns, description, and severity.
-- **Single Source of Truth**: Both POSIX `sh` (via `awk`/`grep`/JSON parser helper) and Windows PowerShell read this identical file.
+- **Format**: JSON document containing rule categories, regex patterns (POSIX ERE / .NET compatible, avoiding PCRE lookaheads), descriptions, and severity.
+- **Single Source of Truth**: Both POSIX `sh` (via `awk`/`grep`) and Windows PowerShell read this identical file.
 
 ---
 
 ## 5. Canonical Tool-Name Table
 
-| Tool Name | Tool Group | Purpose / Category |
-|---|---|---|
-| `read_file` | `read` | Read contents of file (supports line ranges) |
-| `glob` | `read` | Fast file pattern matching |
-| `grep` | `read` | Fast regex content search |
-| `list_files` | `read` | List files and directories in path |
-| `GetSymbolsOverview` | `read` | Top-level symbols overview in file |
-| `FindSymbol` | `read` | Look up code symbol by name path |
-| `FindReferencingSymbols` | `read` | Find all references to a symbol |
-| `office_read` | `read` | Read and inspect .docx, .xlsx, .pptx files |
-| `write_file` | `edit` | Write new file or full overwrite |
-| `apply_diff` | `edit` | Surgical search-and-replace diffs |
-| `insert_content` | `edit` | Insert lines at line number |
-| `search_and_replace` | `edit` | Targeted search and replace |
-| `office_edit` | `edit` | Edit or create .docx, .xlsx, .pptx files |
-| `execute_command` | `execute` | Execute CLI command in terminal/shell |
-| `ask_followup_question` | (built-in) | Ask user clarification question |
-| `start_subtask` | `subtask` | Create new subtask conversation |
-| `switch_mode` | `mode` | Switch agent mode |
-| `use_skill` | `skill` | Activate a skill |
-| `update_todo_list` | `todo` | Update checklist of tasks |
-| `web_fetch` | `browser` | Fetch public HTTP/HTTPS URL content |
-| `spawn_subagent` | `subagent` | Spawn independent subagent |
-| `mcp__<server>__<tool>` | `mcp` | MCP tool call |
+| Tool Name | Tool Group | Purpose / Category | Source Grounding |
+|---|---|---|---|
+| `read_file` | `read` | Read contents of file (supports line ranges) | `ide/core-concepts/tools` |
+| `glob` | `read` | Fast file pattern matching | `ide/core-concepts/tools` |
+| `grep` | `read` | Fast regex content search | `ide/core-concepts/tools` |
+| `list_files` | `read` | List files and directories in path | `ide/core-concepts/tools` |
+| `GetSymbolsOverview` | `read` | Top-level symbols overview in file | `ide/core-concepts/tools` |
+| `FindSymbol` | `read` | Look up code symbol by name path | `ide/core-concepts/tools` |
+| `FindReferencingSymbols` | `read` | Find all references to a symbol | `ide/core-concepts/tools` |
+| `office_read` | `read` | Read and inspect .docx, .xlsx, .pptx files | Document tool capability |
+| `write_file` | `edit` | Write new file or full overwrite | `ide/core-concepts/tools` |
+| `apply_diff` | `edit` | Surgical search-and-replace diffs | `ide/core-concepts/tools` |
+| `insert_content` | `edit` | Insert lines at line number | `ide/core-concepts/tools` |
+| `search_and_replace` | `edit` | Targeted search and replace | `ide/core-concepts/tools` |
+| `office_edit` | `edit` | Edit or create .docx, .xlsx, .pptx files | Document tool capability |
+| `execute_command` | `execute` | Execute CLI command in terminal/shell | `ide/core-concepts/tools` |
+| `ask_followup_question` | (built-in) | Ask user clarification question | `shell/core-concepts/tools` |
+| `start_subtask` | `subtask` | Create new subtask conversation | `ide/core-concepts/tools` |
+| `switch_mode` | `mode` | Switch agent mode | `approval-settings` |
+| `use_skill` | `skill` | Activate a skill | `shell/features/skills` |
+| `update_todo_list` | `todo` | Update checklist of tasks | `approval-settings` |
+| `web_fetch` | `browser` | Fetch public HTTP/HTTPS URL content | `shell/core-concepts/tools` |
+| `spawn_subagent` | `subagent` | Spawn independent subagent | `shell/features/subagents` |
+| `mcp__<server>__<tool>` | `mcp` | MCP tool call | `shell/configuration/mcp` |
 
 ---
 
@@ -152,7 +156,7 @@ All fixtures, tests, documentation, examples, and logs MUST use strictly synthet
 - **Payment Cards**: Luhn-valid test card numbers only (Visa `4111 1111 1111 1111`).
 - **API Keys / Tokens**: `sk-test-SYNTHETIC-EXAMPLE-KEY-DO-NOT-USE-0000`, `bob_api_key_EXAMPLE_TEST_TOKEN`.
 - **Private Keys**: Self-signed dummy certificates generated exclusively for unit tests with dummy base64.
-- **Names / Orgs**: Fictional names only (`Alice Example`, `Bob Tester`, `Galaxium Travels`).
+- **Names / Orgs**: Fictional names only (`Alice Example`, `Bob Tester`).
 - **Secret Scanner Scope**: Fixtures and test directories are scoped in `.gitleaks.toml` with explicit allowlist paths.
 
 ---

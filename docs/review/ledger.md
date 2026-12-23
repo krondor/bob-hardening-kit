@@ -18,7 +18,9 @@ This ledger records every review round across the three critic bars (Chief Secur
 |---|---|---|---|---|---|---|---|
 | **Wave 0** | Round 1 | **Ours** | **Bar** | **Bar** | Automation Architect: Tooling fail-open / no portability ADR. Developer: No auditable exception path or developer guide. | Created ADR 006, developer-guide.md, hardened CI & linters. | Round 1 Complete |
 | **Wave 0** | Round 2 | **Bar** | **Bar** | **Bar** | CSO: Overclaims, missing full truth table and residual risk register. Automation: Missing verify_golden.sh and strict policy checks. Developer: Out-of-workspace read discrepancy and #exceptions anchor. | Built full CSO truth table, risk register, golden-file tool, reconciled guide, added block messages & multi-root exception workflows. | Round 2 Complete |
-| **Wave 0** | Round 3 | Pending | Pending | Pending | Round 3 Evaluation | Evaluating comprehensive truth table, ADRs 001-006, developer guide and golden-file verification. | In Progress |
+| **Wave 0** | Round 3 | **Ours** | **Bar** | **Bar** | Automation: JSON lint bug and verify_golden.sh check. Developer: Multi-root settings inventiveness and AGENTS.md host-wide scope clarity. | Fixed JSON linting, tightened verify_contract regexes, aligned multi-root with .code-workspace and TRUST_PARENT, clarified blast radius. | Round 3 Complete |
+| **Wave 0** | Round 4 | **Bar** | **Ours** | **Bar** | CSO: Fail-closed launcher executable check and missing inventory rows. Developer: POSIX ERE pattern tuning advice and clear block messages. | Hardened launcher spec to `if [ -x ... ]`, expanded inventory rows, refined regex tuning guidance, added missing block messages. | Round 4 Complete |
+| **Wave 0** | Round 5 | Pending | Pending | Pending | Round 5 Evaluation | Validating hardened launcher invariants, expanded truth table, and grounded developer exception workflows. | In Progress |
 
 ---
 

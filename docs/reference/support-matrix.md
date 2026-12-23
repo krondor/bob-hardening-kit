@@ -15,10 +15,10 @@ Enterprise policies take precedence over user and workspace settings. On Windows
 
 | Policy Name | Target Value / Type | macOS (IDE) | macOS (Shell) | Linux (IDE) | Linux (Shell) | Windows (IDE) | Windows (Shell) | Notes & Evidence Level |
 |---|---|---|---|---|---|---|---|---|
-| `DisabledAutoApprovalGroups` | `string` (`"edit,execute,mcp,skill,subtask,subagent,mode"`) | `documented` (IDE 2.0.2) | `unverified` | `documented` (IDE 2.0.2) | `unverified` | `documented` (IDE 2.0.2) | `unverified` | Disables auto-approval. UI toggles locked. Shell policy support unverified. |
-| `EnforcedHooks` | `string` (JSON object) | `documented` (IDE 2.0.2) | `unverified` | `documented` (IDE 2.0.2) | `unverified` | `documented` (IDE 2.0.2) | `unverified` | Injected admin hooks. Shell changelog notes support, but unverified live. |
-| `UpdateMode` | `string` (`"none"` or `"manual"`) | `documented` (IDE 2.0.2) | `unverified` | `documented` (IDE 2.0.2) | `unverified` | `documented` (IDE 2.0.2) | `unverified` | Disables automatic background updates. |
-| `GatewayUrl` | `string` (URL) | `documented` (IDE 2.0.2) | `unverified` | `documented` (IDE 2.0.2) | `unverified` | `documented` (IDE 2.0.2) | `unverified` | Enforces enterprise backend gateway. |
+| `DisabledAutoApprovalGroups` | `string` (`"edit,execute,mcp,skill,subtask,subagent,mode"`) | `documented` | `unverified` | `documented` | `unverified` | `documented` | `unverified` | Disables auto-approval. UI toggles locked in IDE. Shell policy support unverified. |
+| `EnforcedHooks` | `string` (JSON object) | `documented` | `unverified` | `documented` | `unverified` | `documented` | `unverified` | Injected admin hooks. Shell changelog 2.0.2 notes support, unverified live. |
+| `UpdateMode` | `string` (`"none"` or `"manual"`) | `documented` | `unverified` | `documented` | `unverified` | `documented` | `unverified` | Disables automatic background updates. |
+| `GatewayUrl` | `string` (URL) | `documented` | `unverified` | `documented` | `unverified` | `documented` | `unverified` | Enforces enterprise backend gateway. |
 | `EnableSandbox` | `boolean` (`true`) | `documented` (IDE 2.4.0 Preview) | `unverified` | `documented` (IDE 2.4.0 Preview) | `unverified` | `documented` (IDE 2.4.0 Preview) | `unverified` | Enforces command sandbox. Overrides `BOB_SANDBOX` and `--no-sandbox`. |
 | `EnableTelemetry` | `boolean` (`false`) | `documented` (IDE 2.3.0) | `unverified` | `documented` (IDE 2.3.0) | `unverified` | `documented` (IDE 2.3.0) | `unverified` | Master toggle to disable telemetry. |
 | `OtelConfiguration` | `string` / `object` | `documented` (IDE 2.3.0) | `unverified` | `documented` (IDE 2.3.0) | `unverified` | `documented` (IDE 2.3.0) | `unverified` | OpenTelemetry collector endpoint and exporter configuration. |
