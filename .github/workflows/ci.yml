@@ -1,0 +1,61 @@
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-contract:
+    name: Lint & Contract Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Linting Tools
+        run: |
+          pip install yamllint ansible-lint
+          sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Run Contract Verification
+        run: ./tools/verify_contract.sh
+
+      - name: Run Linters
+        run: ./tools/lint.sh
+
+  hook-tests-linux:
+    name: Hook Test Suite (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Tests
+        run: ./tools/test.sh
+
+  hook-tests-macos:
+    name: Hook Test Suite (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Tests
+        run: ./tools/test.sh
+
+  hook-tests-windows:
+    name: Hook Test Suite (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run PSScriptAnalyzer & Tests
+        shell: pwsh
+        run: |
+          if (Test-Path tools/test.ps1) {
+            & ./tools/test.ps1
+          } else {
+            Write-Host "Windows PowerShell test runner will run in Wave 1"
+          }
