@@ -1,0 +1,29 @@
+# Enforce LF line endings for text files
+* text=auto eol=lf
+
+# Explicit LF enforcement for scripts, data, and docs
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.plist text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.admx text eol=lf
+*.adml text eol=lf
+
+# Windows specific scripts & registry templates
+*.ps1 text eol=lf
+*.psd1 text eol=lf
+*.psm1 text eol=lf
+*.reg text eol=crlf
+*.bat text eol=crlf
+
+# Binary file types
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.tar.gz binary
+*.zip binary

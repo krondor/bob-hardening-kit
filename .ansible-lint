@@ -1,0 +1,8 @@
+---
+profile: production
+exclude_paths:
+  - .venv/
+  - .ansible/
+  - .molecule/
+warn_list:
+  - experimental

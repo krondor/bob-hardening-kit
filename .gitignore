@@ -1,0 +1,60 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor and IDE folders
+.idea/
+*.swp
+*.swo
+*~
+.bob/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node.js artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+
+# Ansible and Molecule
+*.retry
+.ansible/
+.molecule/
+.vault-pass*
+
+# Secrets and credentials (never commit real credentials)
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
+!.env.example
+
+# Exceptions for test fixtures (synthetic data only)
+!fixtures/**/*.json
+!fixtures/**/*.txt
+!fixtures/**/*.md
+
+# Test output and temporary verification artifacts
+/tmp/
+*.log

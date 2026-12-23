@@ -1,0 +1,8 @@
+# Global owners
+* @IBM/bob-hardening-maintainers
+
+# Security critical review required
+/hooks/ @IBM/bob-hardening-security
+/policy/ @IBM/bob-hardening-security
+/ansible/ @IBM/bob-hardening-automation
+/platform/ @IBM/bob-hardening-security

@@ -1,0 +1,5 @@
+# ShellCheck configuration file
+# Enforce POSIX sh compliance by default
+shell=sh
+enable=all
+disable=SC2154

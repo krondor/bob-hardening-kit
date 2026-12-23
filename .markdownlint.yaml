@@ -1,0 +1,5 @@
+default: true
+MD013: false  # Line length
+MD024: false  # Multiple headers with same content (e.g. repeated scenario numbers)
+MD033: false  # Allow inline HTML in tables and badges
+MD041: true   # First line should be top-level heading
