@@ -1,11 +1,6 @@
 @{
     Severity = @('Error', 'Warning')
-    IncludeRules = @(
-        'PSAvoidUsingCmdletAliases',
-        'PSAvoidUsingEmptyCatchBlock',
-        'PSAvoidUsingPlainTextForPassword',
-        'PSAvoidUsingUsernameAndAndPasswordParams',
-        'PSUseDeclaredVarsMoreThanAssignments'
-    )
+    IncludeDefaultRules = $true
+    IncludeRules = @()
     ExcludeRules = @()
 }

@@ -27,6 +27,7 @@ CONTRIBUTING.md
 SECURITY.md
 CHANGELOG.md
 CODE_OF_CONDUCT.md
+tools/verify_golden.sh
 "
 
 for f in $REQUIRED_FILES; do
@@ -36,8 +37,8 @@ for f in $REQUIRED_FILES; do
   fi
 done
 
-# Check 2: Verify all ADRs have the required 5 sections
-echo "--> Checking ADR structure in docs/decisions/..."
+# Check 2: Verify all ADRs have the required 5 sections and citations
+echo "--> Checking ADR structure and citations in docs/decisions/..."
 for adr in docs/decisions/[0-9]*.md; do
   for sec in "Status" "Context" "Decision" "Consequences" "Evidence Level"; do
     if ! grep -q "$sec" "$adr"; then
@@ -45,19 +46,32 @@ for adr in docs/decisions/[0-9]*.md; do
       exit 1
     fi
   done
+  # Check for URL citation in Evidence Level
+  if ! grep -E -q "https://bob\.ibm\.com/docs" "$adr"; then
+    echo "ERROR: ADR $adr is missing official doc URL citation in Evidence Level!" >&2
+    exit 1
+  fi
 done
 
-# Check 3: Verify canonical policy names appear in support matrix
-echo "--> Checking canonical policy coverage in support-matrix.md..."
-CANONICAL_POLICIES="DisabledAutoApprovalGroups EnforcedHooks UpdateMode GatewayUrl ExcludePayloadFromTelemetry"
+# Check 3: Verify all 12 canonical policy names appear in support matrix and contract
+echo "--> Checking canonical policy coverage..."
+CANONICAL_POLICIES="DisabledAutoApprovalGroups EnforcedHooks UpdateMode GatewayUrl EnableSandbox EnableTelemetry OtelConfiguration RequiredExtensions AllowedExtensions ExtensionsAutoUpdate DisabledToolGroups ExcludePayloadFromTelemetry"
 for pol in $CANONICAL_POLICIES; do
   if ! grep -q "$pol" docs/reference/support-matrix.md; then
     echo "ERROR: Canonical policy $pol missing from docs/reference/support-matrix.md" >&2
     exit 1
   fi
+  if ! grep -q "$pol" docs/contract.md; then
+    echo "ERROR: Canonical policy $pol missing from docs/contract.md" >&2
+    exit 1
+  fi
 done
 
-# Check 4: Ensure no forbidden client names or real sensitive tokens in tracked files
+# Check 4: Run golden-file check
+echo "--> Checking golden-file sync tool..."
+./tools/verify_golden.sh
+
+# Check 5: Ensure no forbidden client names or real sensitive tokens in tracked files
 echo "--> Scanning for forbidden real token formats in source files..."
 FORBIDDEN_TERMS="AKIA[0-9A-Z]{16}|ghp_[0-9a-zA-Z]{36}"
 if git grep -E -q "$FORBIDDEN_TERMS" -- ':!fixtures' ':!tools/verify_contract.sh'; then

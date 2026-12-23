@@ -3,13 +3,13 @@
 This document provides a top-level guide to the configuration and content surfaces governed by the Bob Hardening Kit.
 
 For the exhaustive control-surface inventory, classification truth table, paths, and bypass analysis, see:
-[`docs/reference/control-surfaces.md`](docs/reference/control-surfaces.md)
+[`reference/control-surfaces.md`](reference/control-surfaces.md)
 
 ---
 
 ## Governed Control Surfaces
 
-1. **Enterprise Policies (`/etc/bob/policy.json`, Registry, MDM Profile)**: Hard root-enforced constraints on auto-approval, hooks, telemetry, and gateway endpoints.
+1. **Enterprise Policies (`/etc/bob/policy.json`, Registry, MDM Profile)**: Centrally enforced constraints on auto-approval, hooks, telemetry, and gateway endpoints.
 2. **Managed User Settings (`~/.bob/settings/settings.json`)**: Default permissions, workspace scoping (`approval.permissionOptions: [{"groupId": "read", "enableOutsideWorkspace": false}]`), and rule loading toggles (`bob-code.useAgentRules: false`, `bob-shell.useAgentRules: false`).
 3. **Workspace & Folder Trust (`~/.bob/trustedFolders.json`)**: Safe mode execution boundary for unfamiliar repositories.
 4. **Lifecycle Hooks (`EnforcedHooks`)**: Pre-tool and prompt-time DLP and workspace containment guardrails.

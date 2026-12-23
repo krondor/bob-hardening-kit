@@ -20,19 +20,22 @@ Every claim, policy, setting, and control in documentation, tables, and code com
 
 ### Enterprise Group Policies
 
+> **Windows Registry Precedence Invariant:** Bob reads policies from `HKLM\Software\Policies\IBM\Bob`. If a policy is missing from `HKLM`, Bob falls back to `HKCU\Software\Policies\IBM\Bob`, which standard users can modify. Therefore, every enforced enterprise policy MUST be explicitly defined in `HKLM` to prevent user-level overrides.
+
 | Canonical Policy Name | Type | Key Path (macOS / Linux / Windows) | Documented Semantics | Evidence Level (IDE / Shell) |
 |---|---|---|---|---|
-| `DisabledAutoApprovalGroups` | `string` (comma-separated) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Permanently disables auto-approval for listed group IDs (`read,edit,execute,mcp,skill,todo,subtask,subagent,mode`). UI toggles are locked. | `documented` / `unverified` |
+| `DisabledAutoApprovalGroups` | `string` (comma-separated) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Permanently disables auto-approval for listed group IDs (`read,edit,execute,mcp,skill,todo,subtask,subagent,mode`). UI toggles are locked in IDE. | `documented` / `unverified` |
 | `EnforcedHooks` | `string` (JSON-encoded) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Administrator-enforced hooks matching hook schema. Run before user hooks; cannot be overridden. If absent, empty, or invalid JSON, silently ignored. | `documented` / `documented` |
-| `UpdateMode` | `string` (`default`, `start`, `manual`, `none`) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Controls automatic update checking and installation. | `documented` / `unverified` |
+| `UpdateMode` | `string` (`default`, `start`, `manual`, `none`) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Controls automatic update checking and installation. Hardened kit defaults to `none` (or `manual`). | `documented` / `unverified` |
 | `GatewayUrl` | `string` (URL) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces the gateway base URL used to reach backend services. | `documented` / `unverified` |
-| `ExcludePayloadFromTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | When `true`, excludes prompt and response payloads from telemetry. | `documented` / `unverified` |
-| `EnableSandbox` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces command sandbox for commands run by Bob. (Added in IDE 2.4.0 changelog). | `unverified` / `unverified` |
-| `EnableTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Master toggle for telemetry export (IDE 2.3.0 changelog). | `unverified` / `unverified` |
-| `OtelConfiguration` | `string` / `object` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | OpenTelemetry collector endpoint and exporter configuration (IDE 2.3.0 changelog). | `unverified` / `unverified` |
-| `RequiredExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforced list of required IDE extensions (IDE 2.2.0 changelog). | `unverified` / `unverified` |
-| `AllowedExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Allowlist of permitted IDE extensions (IDE 2.2.0 changelog). | `unverified` / `unverified` |
-| `DisabledToolGroups` | `string` (comma-separated) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Disables tool groups entirely. Semantics unverified. | `unverified` / `unverified` |
+| `EnableSandbox` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces command sandbox for commands run by Bob (IDE 2.4.0, labelled Preview). Overrides `BOB_SANDBOX` and `--no-sandbox`. | `documented` (IDE 2.4.0) / `unverified` |
+| `EnableTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Master toggle for telemetry export (IDE 2.3.0). Set to `false` to disable telemetry. | `documented` (IDE 2.3.0) / `unverified` |
+| `OtelConfiguration` | `string` / `object` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | OpenTelemetry collector endpoint and exporter configuration (IDE 2.3.0). | `documented` (IDE 2.3.0) / `unverified` |
+| `RequiredExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforced list of required IDE extensions (IDE 2.2.0). | `documented` (IDE 2.2.0) / `unverified` |
+| `AllowedExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Allowlist of permitted IDE extensions (IDE 2.2.0). | `documented` (IDE 2.2.0) / `unverified` |
+| `ExtensionsAutoUpdate` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Controls automatic extension updates (IDE 2.2.0). | `documented` (IDE 2.2.0) / `unverified` |
+| `DisabledToolGroups` | `string` (comma-separated) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Disables tool groups entirely. Detailed IDE semantics unverified. | `unverified` / `unverified` |
+| `ExcludePayloadFromTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Historical telemetry payload toggle. Present in search index but superseded by `EnableTelemetry`. | `unverified` / `unverified` |
 
 ### Managed Settings (`~/.bob/settings/settings.json`)
 
@@ -40,78 +43,47 @@ Every claim, policy, setting, and control in documentation, tables, and code com
 |---|---|---|---|---|
 | `approval.allowed_permissions` | `string[]` | `["read", "todo"]` | Tool groups permitted for auto-approval. | `documented` / `documented` |
 | `approval.permissionOptions` | `object[]` | `[{"groupId": "read", "enableOutsideWorkspace": false}]` | Scopes `read` auto-approval to inside workspace only. | `unverified` / `documented` |
-| `approval.allowedExecutors` | `object[]` | See below | Per-command prefix allow/deny rules for `execute_command`. | `unverified` / `documented` |
+| `approval.allowedExecutors` | `object[]` | Strict prefix list | Per-command prefix auto-approval rules for `execute_command`. Note: `deniedCommands` is advisory and does not prevent path/flag bypasses. | `unverified` / `documented` |
 | `bob-code.useAgentRules` | `boolean` | `false` | Disables automatic loading of `AGENTS.md` and custom rules in Bob IDE. | `documented` / `documented` |
 | `bob-shell.useAgentRules` | `boolean` | `false` | Disables automatic loading of `AGENTS.md` and custom rules in Bob Shell. | `documented` / `documented` |
 | `security.folderTrust.enabled` | `boolean` | `true` | Enforces folder trust prompts in Bob Shell (disabled by default in upstream). | N/A / `documented` |
-
-### `approval.allowedExecutors` Schema & Baseline Read-Only Commands
-
-```json
-{
-  "approval": {
-    "allowed_permissions": ["read", "todo"],
-    "permissionOptions": [
-      {
-        "groupId": "read",
-        "enableOutsideWorkspace": false
-      }
-    ],
-    "allowedExecutors": [
-      {
-        "toolId": "execute_command",
-        "approvedCommands": [
-          "git status",
-          "git diff",
-          "git log",
-          "git rev-parse",
-          "git show"
-        ],
-        "deniedCommands": [
-          "rm",
-          "sudo",
-          "curl",
-          "wget"
-        ]
-      }
-    ]
-  }
-}
-```
 
 ---
 
 ## 3. Hook Payload Fields, Exit Codes, and Block-Message Contract
 
-### Hook Events
+### Hook Events & Stdin Schemas
 
 | Hook Event | Trigger Point | Stdin Payload Schema | Blocking Behavior | Stdout Handling |
 |---|---|---|---|---|
-| `SessionStart` | Start of new session | `{"session_id": str, "cwd": str, "hook_event_name": "SessionStart", "source": "startup"\|"resume"\|"compact"}` | Non-blocking (exit 2 ignored) | Injected into context as session info |
+| `SessionStart` | Start of new session | `{"session_id": str, "cwd": str, "hook_event_name": "SessionStart", "source": "startup"\|"resume"\|"compact"}` | Non-blocking | Injected into context as session info |
 | `UserPromptSubmit` | Before prompt sent to model | `{"session_id": str, "cwd": str, "hook_event_name": "UserPromptSubmit", "prompt": str}` | **Blocking** (exit `2`) | Injected into model context |
 | `PreToolUse` | Before matched tool runs | `{"session_id": str, "cwd": str, "hook_event_name": "PreToolUse", "tool_name": str, "tool_input": obj, "tool_use_id": str}` | **Blocking** (exit `2` or JSON `deny`) | Optional JSON to deny or modify input |
-| `PostToolUse` | After tool succeeds | `{"session_id": str, "cwd": str, "hook_event_name": "PostToolUse", "tool_name": str, "tool_input": obj, "tool_response": str, "tool_use_id": str}` | Non-blocking (exit 2 ignored) | Appended to tool result |
+| `PostToolUse` | After tool succeeds | `{"session_id": str, "cwd": str, "hook_event_name": "PostToolUse", "tool_name": str, "tool_input": obj, "tool_response": str, "tool_use_id": str}` | Non-blocking | Appended to tool result |
 | `PreCompact` | Before context compaction | `{"session_id": str, "cwd": str, "hook_event_name": "PreCompact", "trigger": "manual"\|"auto", "custom_instructions": str\|null}` | **Blocking** (exit `2`) | Ignored |
-| `PostCompact` | After context compaction | `{"session_id": str, "cwd": str, "hook_event_name": "PostCompact"}` | Non-blocking | Ignored |
-| `Stop` | When agent stops | `{"session_id": str, "cwd": str, "hook_event_name": "Stop"}` | Non-blocking | Ignored |
+| `PostCompact` | After context compaction | `{"session_id": str, "cwd": str, "hook_event_name": "PostCompact", "trigger": "manual"\|"auto", "compact_summary": str}` | Non-blocking | Ignored |
+| `Stop` | When agent stops | `{"session_id": str, "cwd": str, "hook_event_name": "Stop", "last_assistant_message": str\|null}` | Non-blocking | Ignored |
 
-### Exit Code Invariants
+*Note: Newer IDE events (`Notification`, `PermissionRequest`, `PermissionResolved`) documented in IDE 2.3.0 changelog are tracked as `unverified` and evaluated in Task 0b lab tests.*
+
+### Exit Code Invariants & Timeout Limits
 - `0`: Success / Allow action.
-- `2`: Block / Deny action. (Applies to `UserPromptSubmit`, `PreToolUse`, `PreCompact`).
-- Any other non-zero (`1`, `127`, timeout, crash): Non-blocking failure in Bob (logged and ignored — **fail-open**).
+- `2`: Block / Deny action. (Supported by `UserPromptSubmit`, `PreToolUse`, `PreCompact`).
+- Any other non-zero exit (`1`, `127`, timeout, crash): Non-blocking in Bob (logged and ignored — **fail-open**). Default hook execution timeout is **10 seconds**.
+- **Fail-Closed Launcher Specification**: Enforced hooks in Group Policy MUST use a launcher invocation (e.g. `sh -c 'test -f /etc/bob/hooks/scanner.sh && exec /etc/bob/hooks/scanner.sh || exit 2'`) to ensure that missing scripts fail closed at the launcher level, while documenting that process termination or timeout remains fail-open in Bob.
 
 ### Block-Message Contract (Bar 3 Developer Usability Invariant)
 When a hook blocks an action (exit code `2`), it MUST write a structured, actionable block message to `stderr`:
 1. **Rule Category**: State the matched category (e.g. `[DLP-PROMPT-BLOCK] Payment Card`, `[CONTAINMENT-BLOCK] Path Escape`).
 2. **Clear Explanation**: State why the action was blocked without jargon.
 3. **No Echoed Sensitive Data**: **NEVER** print, echo, or log the matched sensitive token, key, or PII value in stdout, stderr, or logs.
-4. **Actionable Next Step**: State how to resolve or request an exception (e.g. `See docs/developer-guide.md#exceptions`).
-5. **Stop-Retry Guidance**: Include the explicit directive: `Do not retry this request automatically.` so the AI model halts its turn rather than looping.
+4. **Actionable Next Step**: Direct the developer to [`docs/developer-guide.md#exceptions`](docs/developer-guide.md#exceptions).
+5. **Stop-Retry Guidance**: Include the explicit directive: `Do not retry this request automatically.`
 
-### Performance & Usability Budgets (Measurable Bar 3 Thresholds)
-- **Prompt Hook Latency (`UserPromptSubmit`)**: p95 <= 250 ms.
+### Performance & Usability Budgets
+- **Prompt Hook Latency (`UserPromptSubmit`)**: p95 <= 250 ms (POSIX `sh` on macOS/Linux; <= 500 ms on Windows PowerShell cold-start).
 - **Tool Hook Latency (`PreToolUse`)**: p95 <= 500 ms.
-- **False-Positive Ceiling**: <= 1.0% on benign developer code corpus (UUIDs, test hashes, RFC domains, version strings).
+- **False-Positive Ceiling**: <= 1.0% on benign developer code corpus (including UUIDs, test hashes, RFC domains, IP addresses, `example.com` emails, and tool payloads).
 
 ---
 
@@ -176,8 +148,8 @@ When a hook blocks an action (exit code `2`), it MUST write a structured, action
 All fixtures, tests, documentation, examples, and logs MUST use strictly synthetic data:
 - **Domains**: RFC 2606 / RFC 6761 reserved domains (`example.com`, `example.org`, `example.net`, `.test`, `.invalid`, `.example`, `.localhost`).
 - **IP Addresses**: RFC 5737 (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`), RFC 3849 IPv6 (`2001:db8::/32`).
-- **SSNs / National IDs**: Standard invalid / test ranges (e.g. `000-12-3456`, `666-01-2345`, `900-01-2345`).
-- **Payment Cards**: Luhn-valid test card numbers only (e.g. Visa `4111 1111 1111 1111`).
+- **SSNs / National IDs**: Standard invalid / test ranges (`000-12-3456`, `666-01-2345`, `900-01-2345`).
+- **Payment Cards**: Luhn-valid test card numbers only (Visa `4111 1111 1111 1111`).
 - **API Keys / Tokens**: `sk-test-SYNTHETIC-EXAMPLE-KEY-DO-NOT-USE-0000`, `bob_api_key_EXAMPLE_TEST_TOKEN`.
 - **Private Keys**: Self-signed dummy certificates generated exclusively for unit tests with dummy base64.
 - **Names / Orgs**: Fictional names only (`Alice Example`, `Bob Tester`, `Galaxium Travels`).

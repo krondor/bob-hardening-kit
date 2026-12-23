@@ -16,8 +16,9 @@ This ledger records every review round across the three critic bars (Chief Secur
 
 | Task | Round | CSO Verdict | Automation Architect Verdict | Developer Verdict | Single Biggest Gap | Action Taken / Fix | Status |
 |---|---|---|---|---|---|---|---|
-| **Task 0a** | Round 1 | Pending | Pending | Pending | Initial baseline research & documentation | Compiled live docs, sources.md, support-matrix.md, control-surfaces.md | In Progress |
-| **Task 1** | Round 1 | Pending | Pending | Pending | Scaffolding, repo governance, CI skeleton, ADRs | Scaffolded repo layout, git configs, lint/CI configs, ADRs | In Progress |
+| **Wave 0** | Round 1 | **Ours** | **Bar** | **Bar** | Automation Architect: Tooling fail-open / no portability ADR. Developer: No auditable exception path or developer guide. | Created ADR 006, developer-guide.md, hardened CI & linters. | Round 1 Complete |
+| **Wave 0** | Round 2 | **Bar** | **Bar** | **Bar** | CSO: Overclaims, missing full truth table and residual risk register. Automation: Missing verify_golden.sh and strict policy checks. Developer: Out-of-workspace read discrepancy and #exceptions anchor. | Built full CSO truth table, risk register, golden-file tool, reconciled guide, added block messages & multi-root exception workflows. | Round 2 Complete |
+| **Wave 0** | Round 3 | Pending | Pending | Pending | Round 3 Evaluation | Evaluating comprehensive truth table, ADRs 001-006, developer guide and golden-file verification. | In Progress |
 
 ---
 

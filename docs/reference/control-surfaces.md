@@ -1,32 +1,57 @@
-# Bob Control-Surface Inventory & Governance
+# Bob Control-Surface Inventory, Truth Table & Residual Risk Register
 
-This document provides a comprehensive inventory of all IBM Bob configuration and content control surfaces as defined in Design Principle 11 and Task 11. Surfaces that are prompts or user-writable are classified according to their actual enforcement properties (`Prevented`, `Detected`, `Advisory`) and must never be described as hard prevention unless guaranteed by OS permissions or enterprise policies.
-
----
-
-## 1. Control-Surface Governance Inventory
-
-| Control Surface | Paths per OS (Global & Project) | Who Can Write | Control Class | Failure Mode & Bypass Risk | Client Precedence & Differences | Evidence Level | Kit Mitigation & Hardening |
-|---|---|---|---|---|---|---|---|
-| **Global `.bobignore`** | Linux/macOS: `~/.bob/.bobignore`<br>Windows: `%USERPROFILE%\.bob\.bobignore` | User, local admin | `Detected` | File tools skip paths; arbitrary commands in `execute_command` can bypass. | Shared between IDE and Shell. Re-read automatically (~30s). | `documented` | Managed and drift-reverted by Ansible; command sandbox & PreToolUse hook restrict shell/read escapes. |
-| **Project `.bobignore`** | `<project>/.bobignore` | Developer, repo contributor | `Advisory` | Untrusted repo could omit ignore rules for sensitive internal files. | Same for IDE and Shell. | `documented` | Enforce global ignore rules via managed global `.bobignore`. |
-| **`AGENTS.md` (Workspace Root)** | `<project>/AGENTS.md` | Developer, repo author | `Prevented` (when disabled) / `Advisory` (when enabled) | Untrusted cloned repo can inject prompt injection / privilege escalation instructions. | Loaded automatically by default in both IDE and Shell. | `documented` | Disabled by default in kit via `bob-code.useAgentRules: false` and `bob-shell.useAgentRules: false`. Toggleable per-team. |
-| **Mode-specific `AGENTS.md`** | `<project>/.bob/rules-<mode>/AGENTS.md` | Developer, repo author | `Prevented` (when disabled) / `Advisory` (when enabled) | Prompt injection targeting specific operational modes (e.g. Agent vs Plan). | Loaded per active mode in IDE and Shell. | `documented` | Disabled alongside global agent rules; ignored in untrusted folders. |
-| **Global Rules** | Linux/macOS: `~/.bob/rules/*`<br>Windows: `%USERPROFILE%\.bob\rules\*` | User, local admin | `Detected` | User could add rogue global instructions or relax security constraints. | Injected into all prompts across all modes. | `documented` | Deployed and drift-reverted by configuration management. |
-| **Project Rules** | `<project>/.bob/rules/*` | Repo contributor | `Advisory` | Injected instructions could manipulate tool calling behavior. | Workspace rules override global rules within each level. | `documented` | Blocked in untrusted folders; PreToolUse hooks enforce hard boundaries regardless of prompt instructions. |
-| **Custom Modes** | Global: `~/.bob/settings/custom_modes.yaml`<br>Project: `<project>/.bob/custom_modes.yaml` | User, repo contributor | `Detected` (Global) / `Advisory` (Project) | Custom mode can request tool groups (`execute`, `mcp`, `edit`). Cannot re-enable auto-approval if locked by policy. | **Conflict:** IDE: Project > Global > Defaults.<br>Shell: Built-in > Global > Project. | `documented` | `DisabledAutoApprovalGroups` enforces manual confirmation even if mode includes group; project modes blocked if untrusted. |
-| **Skills** | Global: `~/.bob/skills/<name>/SKILL.md`<br>Project: `<project>/.bob/skills/<name>/SKILL.md` | User, repo contributor | `Prevented` (approval) / `Detected` (files) | Malicious skill workflow could automate multi-step compromise. | Project skill overrides global skill if slug matches. | `documented` | `DisabledAutoApprovalGroups: skill` requires explicit user approval for skill activation; project skills blocked if untrusted. |
-| **Agent Personas** | Global: `~/.bob/agents/*.md`<br>Project: `<project>/.bob/agents/*.md` | User, repo contributor | `Prevented` (approval) / `Detected` (files) | Persona instructions layer on subagent prompt, potentially escalating scope. | Loaded dynamically when subagent matches persona description. | `documented` | `DisabledAutoApprovalGroups: subagent` enforces approval before spawning; untrusted folders ignore project personas. |
-| **Slash Commands** | Global: `~/.bob/commands/*.md`<br>Project: `<project>/.bob/commands/*.md` | User, repo contributor | `Detected` (Global) / `Advisory` (Project) | Custom command can bundle complex prompt templates. | File name defines command (`/name`). | `documented` | Managed global command set; project commands blocked in untrusted folders. |
-| **MCP Configuration** | Global: `~/.bob/settings/mcp.json`<br>Project: `<project>/.bob/mcp.json` | User, repo contributor | `Prevented` (approval) / `Detected` (files) | `alwaysAllow` in `mcp.json` could attempt to bypass auto-approval; untrusted Stdio server runs arbitrary local binary. | Project server config overrides global if name matches. | `documented` | `DisabledAutoApprovalGroups: mcp` locks auto-approval; untrusted folders block MCP servers entirely; managed global mcp.json. |
-| **Plugins & Extensions** | IDE Extension Store / Marketplace | User | `Prevented` (where policy supported) / `Detected` | Extension could bundle rogue MCP servers, hooks, or skills. | IDE VS Code extensions; Shell uses built-in tools & MCP. | `unverified` (policy keys) | `AllowedExtensions` / `RequiredExtensions` enterprise policies where supported; drift remediation on extensions directory. |
-| **Workspace / Folder Trust** | IDE: VS Code Trust Store<br>Shell: `~/.bob/trustedFolders.json` | User, local admin | `Prevented` (Safe mode) | User accidentally marks malicious cloned repo as trusted. | IDE uses VS Code workspace trust; Shell uses standalone JSON trust store (disabled by default in Shell!). | `documented` | Kit enforces `security.folderTrust.enabled: true` in Shell; pre-populates enterprise trusted parent roots. |
+This document provides a comprehensive, audited control truth table and risk register for all IBM Bob configuration and content control surfaces across Bob IDE and Bob Shell.
 
 ---
 
-## 2. Model Self-Modification Protections
+## 1. What This Kit Cannot Do (Architectural Limits of IBM Bob)
 
-The kit addresses the risk of the model modifying its own governance files during an active session (e.g. editing `AGENTS.md`, `.bobignore`, `custom_modes.yaml`, `mcp.json`, or `.bob/settings.json`):
-1. **DLP PreToolUse Hook**: Intercepts `write_file`, `apply_diff`, `insert_content`, and `search_and_replace` targeting `.bob/*`, `AGENTS.md`, or policy paths, blocking automated write attempts.
-2. **Auto-Approval Restrictions**: `DisabledAutoApprovalGroups` includes `edit`, requiring human operator confirmation for any write even if hooks do not trigger.
-3. **Drift Remediation**: Scheduled configuration management runs detect and revert any out-of-band modifications made to managed global files.
+To prevent security overclaims, the following structural limitations of IBM Bob are explicitly documented:
+1. **Hooks Run with Full User Permissions**: Hooks are guardrails, not an operating system sandbox. A local user can terminate, edit, or remove hook scripts in their own user space unless scripts are owned by root/admin.
+2. **Fail-Open by Design**: If a hook script times out (default timeout: 10s), crashes, is killed, or is deleted, Bob proceeds with the user prompt or tool call (**fail-open**). The kit mitigates this via fail-closed policy launchers and continuous drift remediation, but cannot alter Bob's internal binary behavior.
+3. **No Prompt Rewriting**: `UserPromptSubmit` can only inspect/block (exit code `2`) or append additional context. It cannot redact or rewrite the prompt text.
+4. **Arbitrary Shell Execution Escape**: `.bobignore` and workspace file sandbox settings filter Bob's built-in file tools (`read_file`, `write_file`, `grep`, `glob`), but do NOT filter arbitrary shell commands executed via `execute_command`. Arbitrary command execution is constrained only by the command sandbox or OS-level containment.
+5. **Post-Execution Output Reaches the Model**: Outputs from `execute_command` and MCP servers cannot be scanned by `PreToolUse` before reaching the model context.
+6. **Command Prefix Matching Limitations**: `allowedExecutors` prefix matching does not parse command flags or parameters (e.g. `git diff --output=<path>`); `deniedCommands` can be bypassed via absolute paths, wrappers, or subshells.
+
+---
+
+## 2. Comprehensive Control Truth Table
+
+| Control Surface | Target Path(s) | Writer | Control Class | User Bypass Vector | Local Admin Bypass | Root Bypass | Failure Mode | Evidence Level & Version | Residual Risk | Owner Decision |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Enterprise Policy File (Linux)** | `/etc/bob/policy.json` | Root / CM | `Prevented` | None (read-only 0644). | Modify policy file. | Modify policy file. | Malformed or absent file silently disables all policies. | `documented` (IDE 2.4.0) / `unverified` (Shell) | Absent file disables policies until next CM run. | Accepted; validated atomic deployment via Ansible. |
+| **Enterprise Policy Registry (Windows)** | `HKLM\Software\Policies\IBM\Bob` | SYSTEM / Admin | `Prevented` | None if HKLM set. (If omitted from HKLM, user can set in HKCU). | Modify registry. | Modify registry. | Missing HKLM key falls back to HKCU. | `documented` (IDE 2.4.0) / `unverified` (Shell) | User HKCU overrides if HKLM missing. | Accepted; enforce all keys explicitly in HKLM. |
+| **Enterprise Managed Prefs (macOS)** | `com.ibm.bob` / MDM Profile | MDM / Admin | `Prevented` | None (MDM locked). | Remove profile. | Remove profile. | Absent profile leaves settings unmanaged. | `documented` (IDE 2.4.0) / `unverified` (Shell) | Unmanaged node lacks policy lock. | Accepted; profile enforced via Jamf / MDM. |
+| **Global `.bobignore`** | `~/.bob/.bobignore` | User / CM | `Detected` | Edit local file; execute arbitrary shell commands. | Full overwrite. | Full overwrite. | File tool ignore bypassed via `execute_command`. | `documented` (IDE 2.4.0, Shell 2.2.0) | User edits file between CM runs. | Accepted; drift reverted on schedule; PreToolUse hook backup. |
+| **Project `.bobignore`** | `<project>/.bobignore` | Repo author | `Advisory` | Omit sensitive internal files in repo definition. | Full edit. | Full edit. | Sensitive repo files not filtered. | `documented` (IDE 2.4.0, Shell 2.2.0) | Repo ignores lack enterprise rules. | Accepted; global `.bobignore` takes precedence for file tools. |
+| **Workspace `AGENTS.md`** | `<project>/AGENTS.md` | Repo author | `Detected` | Edit `settings.json` to toggle `useAgentRules: true`. | Full edit. | Full edit. | Malicious prompt injection in cloned repo. | `documented` (IDE 2.4.0, Shell 2.2.0) | User locally enables rules on rogue repo. | Accepted; disabled by default; drift reverted. |
+| **Global Rules** | `~/.bob/rules/*` | User / CM | `Detected` | Add rogue prompt rules in home directory. | Full edit. | Full edit. | Injected prompt alters model persona. | `documented` (IDE 2.4.0, Shell 2.2.0) | User rule tampering. | Accepted; managed global rule files drift-reverted. |
+| **Custom Modes** | `~/.bob/settings/custom_modes.yaml` | User / CM | `Detected` | Add custom mode requesting tool groups. | Full edit. | Full edit. | Mode includes dangerous groups. | `documented` (Conflict: IDE Project>Global, Shell Built-in>Global) | Mode requests execute/mcp. | Accepted; DisabledAutoApprovalGroups locks UI toggles. |
+| **Skills** | `~/.bob/skills/*`, `.bob/skills/*` | User / Repo | `Detected` | Create malicious multi-step skill script. | Full edit. | Full edit. | Skill executes unwanted workflow. | `documented` (IDE 2.4.0, Shell 2.2.0) | Rogue project skill. | Accepted; DisabledAutoApprovalGroups: skill forces confirmation. |
+| **Agent Personas** | `~/.bob/agents/*`, `.bob/agents/*` | User / Repo | `Detected` | Create persona widening subagent instructions. | Full edit. | Full edit. | Subagent spawned with expanded instructions. | `documented` (IDE 2.4.0, Shell 2.2.0) | Persona escalates subagent scope. | Accepted; DisabledAutoApprovalGroups: subagent forces approval. |
+| **Slash Commands** | `~/.bob/commands/*`, `.bob/commands/*` | User / Repo | `Detected` | Add markdown command embedding prompt injection. | Full edit. | Full edit. | User invokes compromised slash command. | `documented` (IDE 2.4.0, Shell 2.2.0) | Rogue custom command. | Accepted; managed global command set; safe mode blocks untrusted. |
+| **MCP Configuration** | `~/.bob/settings/mcp.json`, `.bob/mcp.json` | User / Repo | `Detected` | Configure rogue Stdio server; set `alwaysAllow`. | Full edit. | Full edit. | Local binary runs without approval. | `documented` (IDE 2.4.0, Shell 2.2.0) | `alwaysAllow` attempts auto-approval. | Accepted; DisabledAutoApprovalGroups: mcp locks approval toggles. |
+| **Folder Trust Store** | `~/.bob/trustedFolders.json` | User | `Detected` | Developer marks untrusted folder as trusted. | Full edit. | Full edit. | Untrusted folder gains full capabilities. | `documented` (Shell 2.2.0) | User trust misclassification. | Accepted; pre-seeded enterprise roots; safe mode default. |
+| **User & Project Hooks** | `settings.json` `hooks` key | User / Repo | `Detected` | Add user-level hook script injecting context. | Full edit. | Full edit. | User hook runs alongside policy hook. | `documented` (IDE 2.4.0, Shell 2.2.0) | User hook injects malicious context. | Accepted; EnforcedHooks runs first; drift remediation on settings. |
+
+---
+
+## 3. Residual Risk Register
+
+| Risk ID | Threat Scenario | Likelihood | Impact | Compensating Controls | Risk Owner Decision |
+|---|---|---|---|---|---|
+| **RR-01** | User modifies `~/.bob/settings/settings.json` to widen permissions between scheduled Ansible runs. | Medium | Medium | Enterprise Group Policies lock core auto-approval toggles regardless of settings.json edits; Ansible detects and reverts drift on next run. | **Accepted** by Enterprise Security Lead. |
+| **RR-02** | User executes out-of-workspace file reads via arbitrary shell commands in `execute_command` (e.g. `cat ~/.ssh/id_rsa`). | Medium | High | `DisabledAutoApprovalGroups: execute` requires interactive human approval for every command; command sandbox (`EnableSandbox` / `--sandbox`) restricts filesystem writes and network egress. | **Accepted**; developers required to review shell command text. |
+| **RR-03** | Lifecycle hook times out or process crashes, allowing prompt or tool action to proceed (fail-open). | Low | High | Fail-closed launcher scripts exit 2 on missing/corrupted files; lightweight POSIX sh/PS1 scripts maintain p95 latency < 250ms well below 10s timeout; audit logs alert on failures. | **Accepted**; bounded execution time and health checks. |
+| **RR-04** | Developer clones repo containing prompt injection in `AGENTS.md`. | High | High | `bob-code.useAgentRules: false` and `bob-shell.useAgentRules: false` deployed by default; Folder Trust blocks rule loading in untrusted repositories. | **Accepted**; opt-in exceptions require formal review. |
+| **RR-05** | Model tool output containing sensitive data reaches context unscanned. | Low | Medium | Prompt DLP scanner blocks initial ingestion; `PreToolUse` scanner blocks reading sensitive workspace files. | **Accepted**; documented inherent architectural limit. |
+
+---
+
+## 4. Hardened Isolation Tier (Containers, Dedicated Accounts, VMs)
+
+For engineering teams working with highly restricted, regulated, or high-consequence data where process-level guardrails are insufficient:
+1. **Containerized Execution**: Run Bob Shell inside a non-root Docker or Podman container with bind mounts strictly restricted to the project repository.
+2. **Dedicated Low-Privilege Service Account**: Run Bob under a dedicated OS user account with no read access to developer home directories (`~/.ssh`, `~/.aws`, `~/.gnupg`).
+3. **Dedicated Ephemeral VMs / VDI**: Provide isolated cloud workstations with network egress filtering restricted to corporate registries and the enterprise Bob Gateway.
