@@ -2,6 +2,8 @@
 # tools/lint.sh - Runs static analysis and linting across repository files
 set -eu
 
+cd "$(dirname "$0")/.."
+
 REQUIRE_TOOLS="${REQUIRE_TOOLS:-0}"
 
 echo "==> Running Linter Suite (REQUIRE_TOOLS=${REQUIRE_TOOLS})..."
@@ -10,11 +12,23 @@ echo "==> Running Linter Suite (REQUIRE_TOOLS=${REQUIRE_TOOLS})..."
 echo "--> Validating JSON files..."
 if command -v python3 >/dev/null 2>&1; then
   python3 -c '
-import json, sys
-for path in sys.argv[1:]:
-    with open(path, "r", encoding="utf-8") as f:
-        json.load(f)
-' $(find . -name "*.json" -not -path "*/.git/*" -not -path "*/node_modules/*")
+import json, os, sys
+errors = 0
+for root, dirs, files in os.walk("."):
+    if "/.git" in root or "/node_modules" in root or "/.bob" in root:
+        continue
+    for f in files:
+        if f.endswith(".json"):
+            p = os.path.join(root, f)
+            try:
+                with open(p, "r", encoding="utf-8") as fh:
+                    json.load(fh)
+            except Exception as e:
+                print(f"ERROR parsing {p}: {e}", file=sys.stderr)
+                errors += 1
+if errors > 0:
+    sys.exit(1)
+'
 else
   if [ "$REQUIRE_TOOLS" = "1" ]; then
     echo "ERROR: python3 required for JSON validation but not found!" >&2

@@ -24,7 +24,7 @@ Furthermore, an absent or malformed `/etc/bob/policy.json` silently disables all
 | **macOS Policies** | Custom profile task | Custom macOS Profile | Configuration Profile (`com.ibm.bob`) | N/A | MCX / Configuration Profile |
 | **Windows Policies** | `win_regedit` -> `HKLM\Software\Policies\IBM\Bob` | Administrative Template / OMA-URI | N/A | ADMX/ADML GPO deployment | `registry_key` / `reg` state |
 | **Managed Settings** | `ansible.builtin.copy` / `template` -> `~/.bob/settings/settings.json` | Proactive Remediations | Jamf Script / Configuration Profile | GPO Startup Script | User configuration resource |
-| **Hook Scripts** | `copy` -> `/usr/local/bin/bob-hooks/` or `ProgramData\IBM\Bob\Hooks` | Intune Win32 App / Script | Jamf Package / Script | GPO Startup Script / Package | Package / File resource |
+| **Hook Scripts** | `copy` -> `/etc/bob/hooks/` or `C:\ProgramData\IBM\Bob\hooks\` | Intune Win32 App / Script | Jamf Package / Script | GPO Startup Script / Package | Package / File resource |
 
 4. **Ansible Role Operational Invariants**:
    - **Atomic & Validated Writes**: `/etc/bob/policy.json` is validated as valid JSON before replacing the existing file, using temporary staging and atomic copy.

@@ -19,14 +19,14 @@ Enterprise policies take precedence over user and workspace settings. On Windows
 | `EnforcedHooks` | `string` (JSON object) | `documented` | `unverified` | `documented` | `unverified` | `documented` | `unverified` | Injected admin hooks. Shell changelog 2.0.2 notes support, unverified live. |
 | `UpdateMode` | `string` (`"none"` or `"manual"`) | `documented` | `unverified` | `documented` | `unverified` | `documented` | `unverified` | Disables automatic background updates. |
 | `GatewayUrl` | `string` (URL) | `documented` | `unverified` | `documented` | `unverified` | `documented` | `unverified` | Enforces enterprise backend gateway. |
-| `EnableSandbox` | `boolean` (`true`) | `documented` (IDE 2.4.0 Preview) | `unverified` | `documented` (IDE 2.4.0 Preview) | `unverified` | `documented` (IDE 2.4.0 Preview) | `unverified` | Enforces command sandbox. Overrides `BOB_SANDBOX` and `--no-sandbox`. |
-| `EnableTelemetry` | `boolean` (`false`) | `documented` (IDE 2.3.0) | `unverified` | `documented` (IDE 2.3.0) | `unverified` | `documented` (IDE 2.3.0) | `unverified` | Master toggle to disable telemetry. |
-| `OtelConfiguration` | `string` / `object` | `documented` (IDE 2.3.0) | `unverified` | `documented` (IDE 2.3.0) | `unverified` | `documented` (IDE 2.3.0) | `unverified` | OpenTelemetry collector endpoint and exporter configuration. |
-| `RequiredExtensions` | `string` / `list` | `documented` (IDE 2.2.0) | `unverified` | `documented` (IDE 2.2.0) | `unverified` | `documented` (IDE 2.2.0) | `unverified` | Enforces required IDE extensions. |
-| `AllowedExtensions` | `string` / `list` | `documented` (IDE 2.2.0) | `unverified` | `documented` (IDE 2.2.0) | `unverified` | `documented` (IDE 2.2.0) | `unverified` | Extension allowlist. |
-| `ExtensionsAutoUpdate` | `boolean` (`false`) | `documented` (IDE 2.2.0) | `unverified` | `documented` (IDE 2.2.0) | `unverified` | `documented` (IDE 2.2.0) | `unverified` | Disables automatic extension updating. |
+| `ExcludePayloadFromTelemetry` | `boolean` (`true`) | `documented` | `unverified` | `documented` | `unverified` | `documented` | `unverified` | Excludes prompt and response payloads from vendor telemetry. Documented in primary Group Policy table. |
+| `EnableSandbox` | `boolean` (`true`) | `unverified` (IDE 2.4.0) | `unverified` | `unverified` (IDE 2.4.0) | `unverified` | `unverified` (IDE 2.4.0) | `unverified` | Enforces command sandbox. Changelog entry; unverified in live Group Policy table. |
+| `EnableTelemetry` | `boolean` (`false`) | `unverified` (IDE 2.3.0) | `unverified` | `unverified` (IDE 2.3.0) | `unverified` | `unverified` (IDE 2.3.0) | `unverified` | Master toggle to disable telemetry. Changelog entry; unverified in live Group Policy table. |
+| `OtelConfiguration` | `string` / `object` | `unverified` (IDE 2.3.0) | `unverified` | `unverified` (IDE 2.3.0) | `unverified` | `unverified` (IDE 2.3.0) | `unverified` | OpenTelemetry collector endpoint configuration. Changelog entry; unverified in live Group Policy table. |
+| `RequiredExtensions` | `string` / `list` | `unverified` (IDE 2.2.0) | `unverified` | `unverified` (IDE 2.2.0) | `unverified` | `unverified` (IDE 2.2.0) | `unverified` | Enforces required IDE extensions. Changelog entry; unverified in live Group Policy table. |
+| `AllowedExtensions` | `string` / `list` | `unverified` (IDE 2.2.0) | `unverified` | `unverified` (IDE 2.2.0) | `unverified` | `unverified` (IDE 2.2.0) | `unverified` | Extension allowlist. Changelog entry; unverified in live Group Policy table. |
+| `ExtensionsAutoUpdate` | `boolean` (`false`) | `unverified` (IDE 2.2.0) | `unverified` | `unverified` (IDE 2.2.0) | `unverified` | `unverified` (IDE 2.2.0) | `unverified` | Disables automatic extension updating. Changelog entry; unverified in live Group Policy table. |
 | `DisabledToolGroups` | `string` | `unverified` | `unverified` | `unverified` | `unverified` | `unverified` | `unverified` | Search index lists key; detailed semantics unverified. |
-| `ExcludePayloadFromTelemetry` | `boolean` | `unverified` | `unverified` | `unverified` | `unverified` | `unverified` | `unverified` | Historical toggle; superseded by `EnableTelemetry`. |
 
 ---
 

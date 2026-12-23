@@ -14,7 +14,7 @@ The following table documents every official IBM Bob documentation topic referen
 
 | Topic / Feature Area | Documentation URL / Path | Key Documented Capabilities & Constraints | Evidence Level |
 |---|---|---|---|
-| **Enterprise Group Policies** | `https://bob.ibm.com/docs/ide/security/group-policies` | Policy locations (`/etc/bob/policy.json`, Registry `Software\Policies\IBM\Bob`, MDM `com.ibm.bob`). Supported policies: `DisabledAutoApprovalGroups`, `EnforcedHooks`, `UpdateMode`, `GatewayUrl`, `EnableSandbox` (IDE 2.4.0), `EnableTelemetry` (IDE 2.3.0), `OtelConfiguration` (IDE 2.3.0), `RequiredExtensions` (IDE 2.2.0), `AllowedExtensions` (IDE 2.2.0), `ExtensionsAutoUpdate` (IDE 2.2.0). Windows checks HKLM first, falls back to HKCU. States policies supported by Bob IDE only. | `documented` |
+| **Enterprise Group Policies** | `https://bob.ibm.com/docs/ide/security/group-policies` | Policy locations (`/etc/bob/policy.json`, Registry `Software\Policies\IBM\Bob`, MDM `com.ibm.bob`). Supported policies: `DisabledAutoApprovalGroups`, `EnforcedHooks`, `ExcludePayloadFromTelemetry`, `UpdateMode`, `GatewayUrl`. Additional changelog entries: `EnableSandbox` (IDE 2.4.0), `EnableTelemetry` (IDE 2.3.0), `OtelConfiguration` (IDE 2.3.0), `RequiredExtensions` (IDE 2.2.0), `AllowedExtensions` (IDE 2.2.0), `ExtensionsAutoUpdate` (IDE 2.2.0). Windows checks HKLM first, falls back to HKCU. States policies supported by Bob IDE only. | `documented` |
 | **IDE Lifecycle Hooks** | `https://bob.ibm.com/docs/ide/configuration/lifecycle-hooks` | Hook events (`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PreCompact`, `PostCompact`, `Stop`). Schema, stdin/stdout formats, exit codes (0=allow, 2=block for submit/pre-tool/pre-compact, other=fail-open). Default timeout: 10s. Handlers: `command`, `http`. | `documented` |
 | **Shell Lifecycle Hooks** | `https://bob.ibm.com/docs/shell/configuration/lifecycle-hooks` | Same 7 core hook events and exit code semantics. Notes `EnforcedHooks` link under Group Policies. | `documented` |
 | **Shell Approval Settings** | `https://bob.ibm.com/docs/shell/configuration/approval-settings` | `approval` schema in `~/.bob/settings/settings.json`. Keys: `allowed_permissions`, `permissionOptions` (`enableOutsideWorkspace` for `read`), `allowedExecutors` for `execute_command` (approvedCommands, deniedCommands). | `documented` |
@@ -50,6 +50,6 @@ During Task 0a research, the following discrepancies were identified in the offi
 3. **Workspace Sandbox Setting Key**:
    - Bob IDE UI contains "Allow outside workspace tool requests" under Settings → Chat → Workspace sandbox. The exact JSON key name in VS Code / Bob settings is undocumented.
    - *Status:* Marked `unverified` key; compensating control is the `PreToolUse` workspace containment hook.
-4. **Historical Telemetry Key (`ExcludePayloadFromTelemetry`)**:
-   - Present in search index but not in current Group Policy reference table; superseded by `EnableTelemetry: false` and `OtelConfiguration`.
-   - *Status:* Marked `unverified` and superseded.
+4. **Telemetry Payload Key (`ExcludePayloadFromTelemetry`)**:
+   - Officially documented in the primary Group Policy reference table (`ide/security/group-policies`). Excludes user prompt and AI response content from vendor telemetry packets.
+   - *Status:* `documented` and enabled (`true`) in the enterprise hardening baseline.

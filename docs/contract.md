@@ -20,22 +20,22 @@ Every claim, policy, setting, and control in documentation, tables, and code com
 
 ### Enterprise Group Policies
 
-> **Windows Registry Precedence Invariant:** Bob reads policies from `HKLM\Software\Policies\IBM\Bob`. If a policy is missing from `HKLM`, Bob falls back to `HKCU\Software\Policies\IBM\Bob`, which standard users can modify. Therefore, every enforced enterprise policy MUST be explicitly defined in `HKLM` to prevent user-level overrides.
+> **Windows Registry Precedence Invariant:** Bob documentation references `Software\Policies\IBM\Bob`. To guarantee user-level immutability across managed endpoints, every enterprise policy MUST be explicitly defined in `HKLM\Software\Policies\IBM\Bob`. (Fallback behavior to `HKCU` is marked `unverified` pending Task 0b lab testing).
 
 | Canonical Policy Name | Type | Key Path (macOS / Linux / Windows) | Documented Semantics | Evidence Level (IDE / Shell) |
 |---|---|---|---|---|
-| `DisabledAutoApprovalGroups` | `string` (comma-separated) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Permanently disables auto-approval for listed group IDs (`read,edit,execute,mcp,skill,todo,subtask,subagent,mode`). UI toggles are locked in IDE. | `documented` / `unverified` |
-| `EnforcedHooks` | `string` (JSON-encoded) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Administrator-enforced hooks matching hook schema. Run before user hooks; cannot be overridden. If absent, empty, or invalid JSON, silently ignored. | `documented` / `unverified` (Shell 2.0.2 changelog claim) |
-| `UpdateMode` | `string` (`default`, `start`, `manual`, `none`) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Controls automatic update checking and installation. Hardened kit defaults to `none` (or `manual`). | `documented` / `unverified` |
-| `GatewayUrl` | `string` (URL) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces the gateway base URL used to reach backend services. | `documented` / `unverified` |
-| `EnableSandbox` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces command sandbox for commands run by Bob (IDE 2.4.0 Preview). Overrides `BOB_SANDBOX` and `--no-sandbox`. | `documented` (IDE 2.4.0) / `unverified` |
-| `EnableTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Master toggle for telemetry export (IDE 2.3.0). Set to `false` to disable telemetry. | `documented` (IDE 2.3.0) / `unverified` |
-| `OtelConfiguration` | `string` / `object` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | OpenTelemetry collector endpoint and exporter configuration (IDE 2.3.0). | `documented` (IDE 2.3.0) / `unverified` |
-| `RequiredExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforced list of required IDE extensions (IDE 2.2.0). | `documented` (IDE 2.2.0) / `unverified` |
-| `AllowedExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Allowlist of permitted IDE extensions (IDE 2.2.0). | `documented` (IDE 2.2.0) / `unverified` |
-| `ExtensionsAutoUpdate` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Controls automatic extension updates (IDE 2.2.0). | `documented` (IDE 2.2.0) / `unverified` |
+| `DisabledAutoApprovalGroups` | `string` (comma-separated) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Permanently disables auto-approval for listed group IDs (`read,edit,execute,mcp,skill,todo,subtask,subagent,mode`). UI toggles are locked in IDE. | `documented` (IDE Group Policies) / `unverified` (Shell) |
+| `EnforcedHooks` | `string` (JSON-encoded) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Administrator-enforced hooks matching hook schema. Run before user hooks; cannot be overridden. If absent, empty, or invalid JSON, silently ignored. | `documented` (IDE Group Policies) / `unverified` (Shell 2.0.2 changelog claim) |
+| `ExcludePayloadFromTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Strips prompt and response contents from vendor telemetry packets. Set to `true` in hardened baseline. | `documented` (IDE Group Policies) / `unverified` (Shell) |
+| `UpdateMode` | `string` (`default`, `start`, `manual`, `none`) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Controls automatic update checking and installation. Hardened kit defaults to `none` (or `manual`). | `documented` (IDE Group Policies) / `unverified` (Shell) |
+| `GatewayUrl` | `string` (URL) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces the gateway base URL used to reach backend services. | `documented` (IDE Group Policies) / `unverified` (Shell) |
+| `EnableSandbox` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforces command sandbox for commands run by Bob. | `unverified` (IDE 2.4.0 Changelog; unverified in live Group Policy table) |
+| `EnableTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Master toggle for telemetry export. Set to `false` to disable telemetry. | `unverified` (IDE 2.3.0 Changelog; unverified in live Group Policy table) |
+| `OtelConfiguration` | `string` / `object` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | OpenTelemetry collector endpoint and exporter configuration. | `unverified` (IDE 2.3.0 Changelog; unverified in live Group Policy table) |
+| `RequiredExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Enforced list of required IDE extensions. | `unverified` (IDE 2.2.0 Changelog; unverified in live Group Policy table) |
+| `AllowedExtensions` | `string` / `list` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Allowlist of permitted IDE extensions. | `unverified` (IDE 2.2.0 Changelog; unverified in live Group Policy table) |
+| `ExtensionsAutoUpdate` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Controls automatic extension updates. | `unverified` (IDE 2.2.0 Changelog; unverified in live Group Policy table) |
 | `DisabledToolGroups` | `string` (comma-separated) | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Disables tool groups entirely. Detailed IDE semantics unverified. | `unverified` / `unverified` |
-| `ExcludePayloadFromTelemetry` | `boolean` | `com.ibm.bob` / `/etc/bob/policy.json` / `HKLM\Software\Policies\IBM\Bob` | Historical telemetry payload toggle. Present in search index but superseded by `EnableTelemetry`. | `unverified` / `unverified` |
 
 ### Managed Settings (`~/.bob/settings/settings.json`)
 
@@ -69,12 +69,69 @@ Every claim, policy, setting, and control in documentation, tables, and code com
 ### Exit Code Invariants & Timeout Limits
 - `0`: Success / Allow action.
 - `2`: Block / Deny action. (Supported by `UserPromptSubmit`, `PreToolUse`, `PreCompact`).
-- Any other non-zero exit (`1`, `126`, `127`, timeout, crash): Non-blocking in Bob (logged and ignored — **fail-open**). Default hook execution timeout is **10 seconds**.
-- **Fail-Closed Launcher Invariant**: Enforced hooks in Group Policy MUST use a robust executable check launcher:
-  ```sh
-  sh -c 'if [ -x /etc/bob/hooks/scanner.sh ]; then /etc/bob/hooks/scanner.sh; else exit 2; fi'
-  ```
-  This guarantees that missing or non-executable hook files exit `2` (fail-closed) at the launcher level. If a script crashes internally or times out, Bob's engine inherently proceeds (**fail-open**), which is compensated by scheduled drift remediation and health monitoring.
+- Any other non-zero exit (`1`, `126`, `127`, timeout, `SIGKILL` crash): Non-blocking in Bob (logged and ignored — **fail-open**). Default hook execution timeout is **10 seconds**.
+- **Fail-Closed Launcher Invariants & Timeout**: Enforced hooks in Group Policy MUST specify an explicit `timeout: 10` and use robust fail-closed launchers for POSIX and Windows that map any missing files, unreadable patterns, or non-zero scanner exits to code `2`:
+
+```sh
+# POSIX (macOS / Linux Enforced Hook Command)
+sh -c 'S=/etc/bob/hooks/scanner.sh; P=/etc/bob/hooks/patterns.json; [ -x "$S" ] && [ -r "$P" ] || exit 2; "$S"; rc=$?; [ "$rc" -eq 0 ] && exit 0 || exit 2'
+```
+
+```cmd
+:: Windows (cmd /c Enforced Hook Command)
+cmd.exe /c "if not exist C:\ProgramData\IBM\Bob\hooks\scanner.ps1 exit /b 2 & if not exist C:\ProgramData\IBM\Bob\hooks\patterns.json exit /b 2 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\ProgramData\IBM\Bob\hooks\scanner.ps1 & if errorlevel 1 exit /b 2"
+```
+
+**Signal & Timeout Invariant**: Uncatchable process terminations (`kill -9` / `SIGKILL`) or hook executions exceeding the 10-second timeout are terminated by Bob's process runner and inherently proceed (**fail-open** per vendor binary design). This structural vendor limitation is documented in the Residual Risk Register (RR-03) and compensated by configuration management drift remediation. All internal scanner scripts MUST trap catchable signals (`trap 'exit 2' INT TERM` in POSIX `sh` / `try { ... } catch { exit 2 }` in PowerShell) and run with `set -eu` to ensure unexpected script errors fail closed (exit `2`).
+
+---
+
+### 3.1 Audit Record Schema Contract
+
+When lifecycle hooks process prompts or tool calls, structured audit log entries MUST be emitted to local append-only log storage (`/var/log/bob/audit.log` with mode `0666` or syslog/journald, or Windows Event Log). Audit records MUST adhere to the following schema:
+
+```json
+{
+  "timestamp_utc": "2026-12-23T20:00:00.000Z",
+  "event_type": "UserPromptSubmit",
+  "hook_name": "prompt_scanner",
+  "category": "dlp_prompt",
+  "tool_name": null,
+  "rule_id": "DLP-PROMPT-001",
+  "decision": "BLOCK",
+  "file_path_hash": null,
+  "user": "developer_username",
+  "pid": 12345
+}
+```
+
+**Enumerated Decision Values**:
+- `"ALLOW"`: Action passed all inspection rules.
+- `"BLOCK"`: Action blocked by security rule (exit `2`).
+- `"ERROR"`: Internal scanner parsing or exception error trapped and blocked (exit `2`).
+- `"LAUNCHER_BLOCK"`: Script or pattern file missing or non-executable (exit `2`).
+
+**Privacy Invariant**: Audit records MUST NEVER log raw prompt text, secret tokens, code content, or payment card numbers. Only rule IDs, categories, event types, timestamps, user identities, and decisions are recorded.
+
+---
+
+### 3.2 Scoped Exception Schema (`dlp.exceptions`)
+
+Exceptions to DLP scanning MUST be scoped per project, team, or token pattern to avoid globally weakening baseline guardrails. Scoped exception entries in `hooks/patterns.json` MUST adhere to the following schema:
+
+```json
+{
+  "rule_id": "DLP-PROMPT-001",
+  "description": "Scoped exception for synthetic test suite mock API tokens",
+  "path_glob": "tests/fixtures/**",
+  "token_prefix": "sk-test-SYNTHETIC-",
+  "ticket_id": "SEC-1042",
+  "requester": "dev_username",
+  "approved_by": "secops_lead",
+  "created_utc": "2026-12-23T20:00:00.000Z",
+  "expiry_utc": "2027-12-31T23:59:59.000Z"
+}
+```
 
 ### Block-Message Contract (Bar 3 Developer Usability Invariant)
 When a hook blocks an action (exit code `2`), it MUST write a structured, actionable block message to `stderr`:

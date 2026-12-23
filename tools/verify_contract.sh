@@ -2,6 +2,8 @@
 # tools/verify_contract.sh - Validates repo adherence to docs/contract.md and governance rules
 set -eu
 
+cd "$(dirname "$0")/.."
+
 echo "==> Verifying Shared Contract Compliance..."
 
 # Check 1: Ensure required contract and baseline files exist
@@ -75,11 +77,18 @@ for pol in $CANONICAL_POLICIES; do
   fi
 done
 
-# Check 4: Run golden-file check
+# Check 4: Verify that ExcludePayloadFromTelemetry is documented as true in baseline
+echo "--> Checking ExcludePayloadFromTelemetry in contract and support matrix..."
+if ! grep -q "ExcludePayloadFromTelemetry" docs/contract.md || ! grep "ExcludePayloadFromTelemetry" docs/contract.md | grep -q "documented"; then
+  echo "ERROR: ExcludePayloadFromTelemetry must be marked documented in docs/contract.md!" >&2
+  exit 1
+fi
+
+# Check 5: Run golden-file check
 echo "--> Checking golden-file sync tool..."
 ./tools/verify_golden.sh
 
-# Check 5: Ensure no forbidden client names or real sensitive tokens in tracked files
+# Check 6: Ensure no forbidden client names or real sensitive tokens in tracked files
 echo "--> Scanning for forbidden real token formats in source files..."
 FORBIDDEN_TERMS="AKIA[0-9A-Z]{16}|ghp_[0-9a-zA-Z]{36}"
 if git grep -E -q "$FORBIDDEN_TERMS" -- ':!fixtures' ':!tools/verify_contract.sh'; then

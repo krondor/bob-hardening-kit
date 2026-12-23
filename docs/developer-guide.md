@@ -9,7 +9,7 @@ This guide explains what changes when your workstation is hardened with the IBM 
 | Capability | Unhardened Default | Hardened Enterprise Baseline | Why This Exists |
 |---|---|---|---|
 | **In-Workspace File Reading** | Interactive or auto-approved | **Auto-approved inside project workspace** | You can search, grep, read, and index files with zero friction inside your project root. |
-| **Out-of-Workspace File Reading** | Prompts or reads silently | **Prompts for confirmation; out-of-bounds blocked** | Out-of-workspace file requests prompt you for approval; unauthorized escapes (e.g. `~/.ssh`) are blocked by the boundary hook. |
+| **Out-of-Workspace File Reading** | Prompts or reads silently | **Requires approval; unauthorized escapes blocked** | Reading outside workspace prompts for confirmation; sensitive unauthorized escapes (e.g. `~/.ssh`, `/etc`) are hard-blocked by containment hook. |
 | **File Edits & Code Generation** | Toggleable auto-approval | **Requires explicit approval per change** | Prevents unintended file overwrites, deletions, or unreviewed AI-generated code edits. |
 | **Command Execution** | Toggleable auto-approval | **Requires explicit approval** (read-only git prefix allowed) | Protects your terminal, environment variables, credentials, and system binaries from unreviewed command execution. |
 | **MCP Tools** | Connects to any local server | **Manual approval for tool invocations** | Prevents unvetted third-party Stdio processes from executing unchecked. |
@@ -38,17 +38,17 @@ When a lifecycle hook blocks an action (exit code `2`), it prints a structured, 
    [DLP-PROMPT-BLOCK] Potential Cloud API Token Detected.
    Reason: Your prompt contains a token matching a cloud provider credential pattern.
    Next Step: Remove the credential from your prompt. Use environment variables or mock secrets.
-   Reference: See docs/developer-guide.md#exceptions
+   Reference: See https://github.com/example/bob-hardening-kit/blob/main/docs/developer-guide.md#exceptions
    Directive: Do not retry this request automatically.
    ```
-   *Action:* Remove the secret from your prompt text. If this is a synthetic test token in a test suite, see [Resolving False Positives](#resolving-dlp-false-positives).
+   *Action:* Remove the secret from your prompt text. If this is a synthetic test token in a test suite, see [Resolving False Positives](#1-resolving-dlp-false-positives-category-1).
 
 2. **Prompt DLP Block (Payment Card / National ID)**:
    ```
    [DLP-PROMPT-BLOCK] Payment Card Number Detected.
    Reason: Your prompt contains a number matching a Luhn-valid payment card pattern.
    Next Step: Replace test card numbers with dummy placeholder strings (e.g., CARD_NUMBER_PLACEHOLDER).
-   Reference: See docs/developer-guide.md#exceptions
+   Reference: See https://github.com/example/bob-hardening-kit/blob/main/docs/developer-guide.md#exceptions
    Directive: Do not retry this request automatically.
    ```
    *Action:* Replace the card number with non-Luhn synthetic placeholders.
@@ -58,7 +58,7 @@ When a lifecycle hook blocks an action (exit code `2`), it prints a structured, 
    [CONTAINMENT-BLOCK] Path Traversal Outside Workspace Root.
    Reason: The tool requested access to /Users/example/.ssh/id_rsa, which is outside the active workspace.
    Next Step: Confine file operations to the active repository root or register parent directory in trusted roots.
-   Reference: See docs/developer-guide.md#exceptions
+   Reference: See https://github.com/example/bob-hardening-kit/blob/main/docs/developer-guide.md#exceptions
    Directive: Do not retry this request automatically.
    ```
    *Action:* Restrict tool scope to the current project or open the multi-root workspace file.
@@ -68,7 +68,7 @@ When a lifecycle hook blocks an action (exit code `2`), it prints a structured, 
    [CONFIG-SURFACE-BLOCK] Automated Modification of Agent Rules Blocked.
    Reason: AI agent attempted to edit .bob/rules, AGENTS.md, or mcp.json.
    Next Step: Rule and configuration files must be edited directly by the human developer.
-   Reference: See docs/developer-guide.md#exceptions
+   Reference: See https://github.com/example/bob-hardening-kit/blob/main/docs/developer-guide.md#exceptions
    Directive: Do not retry this request automatically.
    ```
    *Action:* Make rule or configuration modifications manually in your editor.
@@ -78,7 +78,7 @@ When a lifecycle hook blocks an action (exit code `2`), it prints a structured, 
    [MCP-SECURITY-BLOCK] MCP Server Not in Enterprise Allowlist.
    Reason: Requested MCP server 'custom-stdio-tool' is not in the managed mcp.json allowlist.
    Next Step: Request MCP server vetting through your security platform team.
-   Reference: See docs/developer-guide.md#exceptions
+   Reference: See https://github.com/example/bob-hardening-kit/blob/main/docs/developer-guide.md#exceptions
    Directive: Do not retry this request automatically.
    ```
    *Action:* Submit an MCP vetting request or use native built-in tools.
@@ -87,31 +87,68 @@ When a lifecycle hook blocks an action (exit code `2`), it prints a structured, 
 
 ## 4. Exceptions & Approval Procedures {#exceptions}
 
-### Resolving DLP False Positives
-If a legitimate variable, hash, or code identifier triggers a DLP block:
-1. **Verification**: Confirm the string contains no real sensitive customer data or credentials.
-2. **Exception Request**: Submit an issue or PR to update `hooks/patterns.json` with a refined negative lookahead or exception regex.
-3. **Turnaround SLA**: Security Platform Team reviews pattern tuning requests within **4 business hours**.
+This section provides auditable, scoped exception procedures for each of the 5 categories of enterprise security blocks. To ensure developer agility without compromising fleet security, **exceptions are strictly scoped per-project, per-team, or per-token** so that global baseline protections are never weakened for everyone else.
 
-### Multi-Root Workspaces, Monorepos & Worktrees
-To authorize Bob to access multiple project roots:
-1. **Bob IDE**: Open the project via a `.code-workspace` file containing all repository folders.
-2. **Bob Shell**: Run `/permissions` in Bob Shell and select **Trust parent folder** (`TRUST_PARENT`) for the monorepo root.
-
-### Enabling `AGENTS.md` and Rules for a Trusted Team Repository
-To enable `AGENTS.md` and custom rules for an approved enterprise project:
-1. **IDE Folder Trust**: Ensure the repository folder is marked as **Trusted** in the Bob IDE Trust Dialog.
-2. **Submit Request**: Open a PR to the team's Ansible inventory or submit an MDM profile ticket setting:
-   ```yaml
-   bob_hardening_enable_agent_rules: true
+### 1. Resolving DLP False Positives (Category 1)
+If a legitimate code identifier, test hash, synthetic mock token, or documentation snippet triggers a `[DLP-PROMPT-BLOCK]` or tool-level DLP block:
+1. **Verification**: Confirm that the blocked string contains no live production secrets, customer credentials, or real payment card numbers.
+2. **Scoped Exception Request**: Open a ticket to SecOps with:
+   - Target repository and path glob (e.g. `repo/tests/fixtures/**`).
+   - Mock token prefix or synthetic format.
+   - Business justification and expiration date (max 1 year).
+3. **Schema Format**: Approved entries are added to `dlp.exceptions` in `hooks/patterns.json`:
+   ```json
+   {
+     "rule_id": "DLP-PROMPT-001",
+     "path_glob": "tests/fixtures/**",
+     "token_prefix": "sk-test-SYNTHETIC-",
+     "ticket_id": "SEC-1042",
+     "requester": "developer_id",
+     "approved_by": "secops_lead",
+     "expiry_utc": "2027-12-31T23:59:59.000Z"
+   }
    ```
-3. **Blast Radius Disclosure**: Note that setting `bob_hardening_enable_agent_rules: true` enables agent rule loading host-wide for trusted repositories on that endpoint. Untrusted folders continue to suppress rules automatically via Folder Trust.
-4. **Approval Owner & SLA**: Platform Engineering / Security Lead. Turnaround SLA: **1 business day**.
+4. **Emergency Bypass**: For emergency production hotfixes, contact SecOps on-call to deploy a time-bounded (24h) ticketed exception.
+5. **Approval Owner & SLA**: Security Platform Team. Turnaround SLA: **4 business hours**.
 
-### Adding Dependencies via Package Managers
-When adding dependencies (e.g. `npm install`, `pip install`, `mvn dependency:resolve`), Bob Shell command execution prompts for explicit approval. If the command sandbox is enabled (`--sandbox`), ensure target package registries are configured in your organization's network allowlist.
+### 2. Resolving Workspace Containment & Path Traversal Blocks (Category 2)
+If a tool operation triggers `[CONTAINMENT-BLOCK]` when accessing legitimate build caches, monorepo siblings, or shared libraries:
+1. **Monorepo / Multi-Root Workspaces (Project-Scoped)**:
+   - **Bob IDE**: Open the project using a `.code-workspace` file that explicitly lists all relevant repository roots.
+   - **Bob Shell**: Run `/permissions` in Bob Shell and select **Trust parent folder** (`TRUST_PARENT`) for the common project ancestor in `~/.bob/trustedFolders.json`. This grants access solely for that workspace hierarchy.
+2. **Team Shared Build Roots**:
+   - If tools must access an external directory (e.g. `/opt/shared/libs` or `/Volumes/BuildCache`), submit a ticket to add the normalized absolute path to `/etc/bob/hooks/allowed_roots.txt`.
+   - Security will verify the target directory does not expose user credentials (`~/.ssh`, `~/.aws`, `~/.gnupg`) before adding.
+3. **Approval Owner & SLA**: Workspace Architecture / Security Team. Turnaround SLA: **1 business day**.
 
-### Non-Interactive `bob run` in CI/CD Pipelines
+### 3. Config Surface Write Blocks (`.bob/rules`, `AGENTS.md`, `mcp.json`) (Category 3)
+If an automated tool triggers `[CONFIG-SURFACE-BLOCK]` when trying to edit instruction rules or configuration files:
+1. **Human-Only Modification**: Automated agents are strictly forbidden from modifying agent rules or security configs to prevent self-escalation. Edit `.bob/rules`, `AGENTS.md`, or `mcp.json` directly as a human developer.
+2. **Enabling `AGENTS.md` for a Trusted Team Project**:
+   - Submit a PR to your team's Ansible host/group vars setting:
+     ```yaml
+     bob_hardening_enable_agent_rules: true
+     ```
+   - **Blast Radius & Audit**: Record Ticket ID and Project URL in the PR. Note that enabling this setting allows agent rules to be parsed for all trusted repositories on that endpoint. Untrusted folders continue to suppress rules via Folder Trust.
+   - **Approval Owner & SLA**: Platform Engineering / Security Lead. Turnaround SLA: **1 business day**.
+
+### 4. MCP Server Vetting & Allowlisting (Category 4)
+If an invocation triggers `[MCP-SECURITY-BLOCK]` for an unmanaged or custom MCP server:
+1. **Submission**: Submit an MCP Server Vetting Ticket detailing:
+   - Server name, binary path/command or SSE URL, and publisher provenance.
+   - Required tool definitions, resources, and ticket ID.
+   - Network isolation requirements (offline stdio vs authenticated remote endpoint).
+2. **Vetting Process**: The Security Platform Team reviews the transport mechanism, credential handling, and tool schemas.
+3. **Distribution**: Approved servers are added to the centrally managed `mcp.json` template deployed via MDM/Ansible.
+4. **Approval Owner & SLA**: Security Platform Team. Turnaround SLA: **2 business days**.
+
+### 5. Custom Skills & Custom Modes Vetting (Category 5)
+To add custom modes (`custom_modes.yaml`) or project skills (`SKILL.md`):
+1. **Custom Modes**: Custom modes must not set `permissionGroup: bypass` or enable unvetted tool groups. Submit proposed `custom_modes.yaml` for review.
+2. **Project Skills**: Skills placed in `.bob/skills/` or `~/.bob/skills/` must be vetted against prompt injection, unvetted URL fetching, and shell execution.
+3. **Approval Owner & SLA**: DevEx / Security Platform Team. Turnaround SLA: **1 business day**.
+
+### 6. Non-Interactive `bob run` in CI/CD Pipelines
 When running Bob Shell non-interactively in automated pipelines:
 1. Pass `--disable-tool-groups edit,mcp` for read-only audit pipelines.
 2. Ensure `security.folderTrust.enabled: true` is configured in `~/.bob/settings/settings.json`.
