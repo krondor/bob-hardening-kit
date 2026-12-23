@@ -78,8 +78,8 @@ sh -c 'S=/etc/bob/hooks/scanner.sh; P=/etc/bob/hooks/patterns.json; [ -x "$S" ] 
 ```
 
 ```cmd
-:: Windows (cmd /c Enforced Hook Command)
-cmd.exe /c "if not exist C:\ProgramData\IBM\Bob\hooks\scanner.ps1 exit /b 2 & if not exist C:\ProgramData\IBM\Bob\hooks\patterns.json exit /b 2 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\ProgramData\IBM\Bob\hooks\scanner.ps1 & if errorlevel 1 exit /b 2"
+:: Windows (Enforced Hook Command)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (-not (Test-Path 'C:\ProgramData\IBM\Bob\hooks\scanner.ps1') -or -not (Test-Path 'C:\ProgramData\IBM\Bob\hooks\patterns.json')) { exit 2 }; & 'C:\ProgramData\IBM\Bob\hooks\scanner.ps1'; if ($LASTEXITCODE -ne 0) { exit 2 }"
 ```
 
 **Signal & Timeout Invariant**: Uncatchable process terminations (`kill -9` / `SIGKILL`) or hook executions exceeding the 10-second timeout are terminated by Bob's process runner and inherently proceed (**fail-open** per vendor binary design). This structural vendor limitation is documented in the Residual Risk Register (RR-03) and compensated by configuration management drift remediation. All internal scanner scripts MUST trap catchable signals (`trap 'exit 2' INT TERM` in POSIX `sh` / `try { ... } catch { exit 2 }` in PowerShell) and run with `set -eu` to ensure unexpected script errors fail closed (exit `2`).
@@ -88,7 +88,7 @@ cmd.exe /c "if not exist C:\ProgramData\IBM\Bob\hooks\scanner.ps1 exit /b 2 & if
 
 ### 3.1 Audit Record Schema Contract
 
-When lifecycle hooks process prompts or tool calls, structured audit log entries MUST be emitted to local append-only log storage (`/var/log/bob/audit.log` with mode `0666` or syslog/journald, or Windows Event Log). Audit records MUST adhere to the following schema:
+When lifecycle hooks process prompts or tool calls, structured audit log entries MUST be emitted to local append-only log storage (root-owned `/var/log/bob/audit.log` with mode `0640` and group `bob-audit`, local syslog/journald, or Windows Event Log `Application`). Audit records MUST adhere to the following schema:
 
 ```json
 {

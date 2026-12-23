@@ -28,6 +28,7 @@ platform/linux/policy.json|ansible/roles/bob_hardening/templates/policy.json.j2
 platform/macos/com.ibm.bob.mobileconfig|ansible/roles/bob_hardening/templates/com.ibm.bob.mobileconfig.j2
 platform/windows/policy.reg|ansible/roles/bob_hardening/templates/policy.reg.j2
 platform/windows/IBMBobPolicy.admx|ansible/roles/bob_hardening/templates/IBMBobPolicy.admx.j2
+platform/windows/en-US/IBMBobPolicy.adml|ansible/roles/bob_hardening/templates/IBMBobPolicy.adml.j2
 platform/macos/settings.json|ansible/roles/bob_hardening/templates/settings.json.j2
 platform/linux/settings.json|ansible/roles/bob_hardening/templates/settings.json.j2
 platform/windows/settings.json|ansible/roles/bob_hardening/templates/settings.json.j2
